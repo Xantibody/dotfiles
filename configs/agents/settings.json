@@ -20,9 +20,6 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(mkdir *)",
-      "Bash(rtk cargo *)",
-      "Bash(rtk git add *)",
-      "Bash(rtk git commit *)",
       "mcp__plugin_mcp-defaults_ck",
       "mcp__plugin_mcp-defaults_codegraph"
     ],
@@ -75,10 +72,6 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook claude"
-          },
           {
             "type": "command",
             "command": "rat hook deny"

@@ -45,7 +45,8 @@ in
         context7-mcp
         # agent が引くツール。hook / MCP の配線は Claude 側が configs/agents/settings.json と
         # mcp-defaults、codex 側が /etc/codex/config.toml
-        llm-agents.rtk # Bash 出力を圧縮する proxy。Claude では PreToolUse hook が前置する
+        # AIDEV-NOTE: Claude の PreToolUse には載せない。auto mode は hook が書き換えた Bash を審査せず差し戻し、同じ呼び出しを打ち直させる
+        llm-agents.rtk # Bash 出力を圧縮する proxy。hook で前置するのは codex だけ
         llm-agents.ck # 意味検索の grep。`ck --sem`、MCP は `ck --serve`
         llm-agents.codegraph # コードのシンボルと呼び出しのグラフ。MCP は `codegraph serve --mcp`
       ];
