@@ -4,7 +4,7 @@
 # 一時リポジトリでコミットを切って trailer を確かめるテストは checks.rat の go test にある。分岐を足したら場面も足す。
 # rat 本体は feature rat が載せる。host は verify-gate と rat を両方並べる。
 #
-# AIDEV-NOTE: Claude Code の PreToolUse hook にはしない。`rtk hook claude` が同じ Bash に updatedInput を返すので重なり方が定まらず、人の手のコミットにも効かない
+# AIDEV-NOTE: Claude Code の PreToolUse hook にはしない。人の手や codex のコミットに効かない
 # AIDEV-NOTE: core.hooksPath ではなく設定の hook.<name> で足す。hooksPath は各リポジトリの .git/hooks を覆い隠すが、設定の hook はそれと並んで走る
 { config, ... }:
 let
