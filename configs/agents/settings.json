@@ -94,6 +94,7 @@
     ]
   },
   "plansDirectory": ".ai/plans",
+  "disableClaudeAiConnectors": true,
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh"
