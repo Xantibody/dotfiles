@@ -2,8 +2,7 @@
 // Edit, MultiEdit, Write and NotebookEdit tools. It turns "read a file's
 // anchors before editing it" from an instruction into a mechanism:
 //
-//   - the anchor comments in the edited file's directory come back as
-//     additionalContext;
+//   - the anchor comments in the edited file come back as additionalContext;
 //   - an edit that leaves fewer anchor lines than it found returns
 //     permissionDecision "ask", so the user confirms the removal;
 //   - a line the edit adds with a HACK that has no issue URL, or with a
@@ -13,7 +12,7 @@
 // When none of these applies it writes nothing.
 //
 // AIDEV-NOTE: a HACK without an issue URL or a bare TODO is warned about, not refused with exit 2: the hook runs in every repository, and work in one with other conventions, or a shared one, would stop
-// AIDEV-NOTE: the directory is read here rather than by calling rg --max-depth 1 as the shell hook did: rat needs no ripgrep at run time and lists in name order; rg's depth 1, hidden-file and binary skips are kept, .gitignore is not read
+// AIDEV-NOTE: only the edited file is listed, not its directory as the shell hook did: sibling files were 92% of the listed lines, and over half of the injected text repeated within a session
 package anchors
 
 import (
@@ -22,14 +21,13 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"unicode"
 )
 
-// The anchor markers are assembled so that this file does not show up in
-// the anchor listing of its own directory.
+// The anchor markers are assembled so that editing this file does not list
+// them as its anchors.
 var (
 	hackOpen = "HACK" + "("
 	noteTag  = "AIDEV" + "-NOTE"
@@ -67,11 +65,9 @@ func run(stdin io.Reader, stdout io.Writer) error {
 	if file == "" {
 		return nil
 	}
-	dir := dirname(file)
-
 	var found []string
-	if _, err := os.Stat(file); err == nil {
-		found = listAnchors(dir)
+	if data, err := os.ReadFile(file); err == nil {
+		found = listAnchors(data)
 	}
 
 	pairs, err := editPairs(t, file)
@@ -94,7 +90,7 @@ func run(stdin io.Reader, stdout io.Writer) error {
 
 	var ctx []string
 	if len(found) > 0 {
-		ctx = append(ctx, "Anchors in "+dir+" (read before editing; update the one above code you change):\n"+
+		ctx = append(ctx, "Anchors in "+file+" (read before editing; update the one above code you change):\n"+
 			strings.Join(found, "\n"))
 	}
 	if len(nourl)+len(todo) > 0 {
@@ -125,24 +121,6 @@ func run(stdin io.Reader, stdout io.Writer) error {
 	enc := json.NewEncoder(stdout)
 	enc.SetEscapeHTML(false)
 	return enc.Encode(map[string]output{"hookSpecificOutput": out})
-}
-
-// dirname returns the directory of p as dirname(1) does. filepath.Dir would
-// clean the path, and the listing's header would no longer read as the
-// path the tool call carried.
-func dirname(p string) string {
-	t := strings.TrimRight(p, "/")
-	if t == "" {
-		return "/"
-	}
-	i := strings.LastIndex(t, "/")
-	if i < 0 {
-		return "."
-	}
-	if d := strings.TrimRight(t[:i], "/"); d != "" {
-		return d
-	}
-	return "/"
 }
 
 // str returns raw as a string, "" when it is absent, null or not a string.
@@ -222,34 +200,20 @@ func missingURL(line string) bool {
 	return false
 }
 
-// listAnchors returns the anchor lines of the files directly in dir as
-// "<name>:<line>:<text>", the way rg -n --no-heading --max-depth 1 printed
-// them: subdirectories, hidden files, symlinks and binary files (a NUL byte)
-// are skipped. Unreadable entries are skipped too, since the listing is a
-// courtesy and must not stop the edit.
-func listAnchors(dir string) []string {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
+// listAnchors returns the anchor lines of a file's contents as
+// "<line>:<text>". A binary file (a NUL byte) has none.
+func listAnchors(data []byte) []string {
+	if bytes.IndexByte(data, 0) >= 0 {
 		return nil
 	}
 	var found []string
-	for _, e := range entries {
-		name := e.Name()
-		if strings.HasPrefix(name, ".") || !e.Type().IsRegular() {
+	for i, line := range strings.Split(string(data), "\n") {
+		if !anchorRe.MatchString(line) {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, name))
-		if err != nil || bytes.IndexByte(data, 0) >= 0 {
-			continue
-		}
-		for i, line := range strings.Split(string(data), "\n") {
-			if !anchorRe.MatchString(line) {
-				continue
-			}
-			found = append(found, fmt.Sprintf("%s:%d:%s", name, i+1, line))
-			if len(found) == maxListed {
-				return found
-			}
+		found = append(found, fmt.Sprintf("%d:%s", i+1, line))
+		if len(found) == maxListed {
+			return found
 		}
 	}
 	return found
