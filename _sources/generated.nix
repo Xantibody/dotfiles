@@ -79,15 +79,15 @@
   };
   skkeleton = {
     pname = "skkeleton";
-    version = "42f460d13159068b2773e816b1fa98a9f5b0da22";
+    version = "2e68be0fa1d3f3bfdb15aeef22aa5b4d32022034";
     src = fetchFromGitHub {
       owner = "vim-skk";
       repo = "skkeleton";
-      rev = "42f460d13159068b2773e816b1fa98a9f5b0da22";
+      rev = "2e68be0fa1d3f3bfdb15aeef22aa5b4d32022034";
       fetchSubmodules = false;
-      sha256 = "sha256-bF8/5mlYRzHO6lGeKvHiARfp/bGgCZ7o8dfFPGyWmCM=";
+      sha256 = "sha256-ZiwABUqPLVCO+Fa0z6FKf3WjlZwryeFmY9FRleYjh2E=";
     };
-    date = "2026-11-14";
+    date = "2026-11-28";
   };
   smooth-cursor = {
     pname = "smooth-cursor";
