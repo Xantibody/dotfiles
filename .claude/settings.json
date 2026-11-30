@@ -1,4 +1,5 @@
 {
+  "claudeMdExcludes": ["**/configs/agents/AGENTS.md"],
   "permissions": {
     "deny": [
       "Bash(nix flake check*)",
