@@ -53,11 +53,10 @@ in
 
       home.file = {
         ".codex/AGENTS.md".source = ../../configs/agents/AGENTS.md;
-        # rtk の hook。rtk に codex 用の処理は無いが、codex の PreToolUse は stdin
-        # (tool_name "Bash", tool_input.command) も出力 (hookSpecificOutput.updatedInput) も
-        # Claude Code と同形なので、Claude 用をそのまま当てている。効かなければ消す。
-        # rtk 公式の codex 対応は AGENTS.md に「常に rtk を前置」と書かせる方式で、
-        # `rtk test -d` のような誤用で壊れる (rtk-ai/rtk#1237)
+        # rtk の hook。codex は updatedInput を permissionDecision "allow" と一緒の時だけ当てるので、
+        # それを返す `rtk hook codex` を使う (`rtk hook claude` は allow を付けず、書き換えが効かない)。
+        # allow の後も codex 自身の承認と sandbox は書き換え後のコマンドに掛かる。
+        # AGENTS.md に「常に rtk を前置」と書かせる方式は `rtk test -d` のような誤用で壊れる (rtk-ai/rtk#1237)
         ".codex/hooks.json".text = builtins.toJSON {
           hooks.PreToolUse = [
             {
@@ -65,7 +64,7 @@ in
               hooks = [
                 {
                   type = "command";
-                  command = "${pkgs.llm-agents.rtk}/bin/rtk hook claude";
+                  command = "${pkgs.llm-agents.rtk}/bin/rtk hook codex";
                 }
               ];
             }
