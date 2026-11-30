@@ -33,7 +33,7 @@ import (
 var (
 	hackOpen = "HACK" + "("
 	noteTag  = "AIDEV" + "-NOTE"
-	anchorRe = regexp.MustCompile(`HACK\(|AIDEV` + `-`)
+	anchorRe = regexp.MustCompile(`HACK\(|AIDEV` + `-NOTE:`)
 	hackRe   = regexp.MustCompile(`HACK\(`)
 	urlRe    = regexp.MustCompile(`^https?://`)
 	todoRe   = regexp.MustCompile(`\b(TODO|FIXME)\b`)

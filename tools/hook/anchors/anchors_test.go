@@ -201,6 +201,10 @@ func TestHook(t *testing.T) {
 			return map[string]any{"file_path": a(root), "content": "set -eu\n# " + note + "\n"}
 		}, listedA()},
 
+		{"Edit that drops prose naming the tag is no anchor removal",
+			edit(b, "echo plain\n# see "+"AIDEV"+"-NOTE above", "echo plain"),
+			silent()},
+
 		{"Edit that adds a HACK without an issue URL",
 			edit(b, "echo plain", "# "+bareHack+"\necho plain"),
 			warns("without an issue URL: # " + bareHack)},
