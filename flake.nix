@@ -141,6 +141,12 @@
         flake-utils.follows = "flake-utils";
       };
     };
+    cclens = {
+      # nixpkgs は follows させない。上流 CI が自分の lock で組んだものを
+      # cclens.cachix.org に置いていて、こちらの nixpkgs で組み直すと当たらない
+      url = "github:lambdalisue/cclens";
+      inputs.flake-utils.follows = "flake-utils";
+    };
     # 文章をまとめる手順の skill と、その手順を支える Markdown の lint
     osekkai = {
       url = "github:Xantibody/osekkai";

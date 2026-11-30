@@ -48,6 +48,7 @@ in
       "verify-gate"
       "ha"
       "claude"
+      "cclens"
       "agents"
       "rat"
       "comma"
