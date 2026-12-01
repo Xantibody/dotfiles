@@ -68,13 +68,13 @@
   };
   plamo-translate = {
     pname = "plamo-translate";
-    version = "1.2.0";
+    version = "1.2.1";
     src = fetchFromGitHub {
       owner = "pfnet";
       repo = "plamo-translate-cli";
-      rev = "1.2.0";
+      rev = "1.2.1";
       fetchSubmodules = false;
-      sha256 = "sha256-d8DXxRqb6YiHC4+BGKOmNZ7DgceTan6tpaEWJlhN9a8=";
+      sha256 = "sha256-55Q9uSTMPWVTDpVzGEk4vZOXB+WlIg2dPSpgZZQx1QI=";
     };
   };
   skkeleton = {
