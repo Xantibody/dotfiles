@@ -11,7 +11,7 @@ let
       pname = "rat";
       version = "0.1.0";
       src = ../tools;
-      vendorHash = "sha256-UCyM86IkxxEystpywwHVD+Xjg8GFTaAQ5Jo1Oa5DuUI=";
+      vendorHash = "sha256-yJzc5mYl0dzxRs9PtDZA0nkmdtT41CwAr2kE+f+Hz4A=";
       ldflags = [
         "-s"
         "-w"
