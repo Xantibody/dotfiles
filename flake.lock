@@ -92,11 +92,11 @@
     "brew-api": {
       "flake": false,
       "locked": {
-        "lastModified": 1795986676,
-        "narHash": "sha256-9Wet6l/szsWvJIMkPKt7c+1JrShvtNXj/tR45iX0WA0=",
+        "lastModified": 1796102895,
+        "narHash": "sha256-5Qt01Jo8z0gYRdYQTKExeKvSuuQaAK7bsx6pwyHBzA8=",
         "owner": "BatteredBunny",
         "repo": "brew-api",
-        "rev": "9985b15af8a9451209150ee7eb3cb678396c5534",
+        "rev": "d36838347c5adfa4810facd71d11bf3c1e129c37",
         "type": "github"
       },
       "original": {
@@ -287,11 +287,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796001136,
-        "narHash": "sha256-mipNka1ayMf39ZPnZEtvPrKHmts0IYEZixnPKbaMJuQ=",
+        "lastModified": 1796047869,
+        "narHash": "sha256-uftqs5+gEewV4EJxefo3i6S/+rDk8OcZvSH09RFgY+Y=",
         "owner": "felis-terminal",
         "repo": "felis",
-        "rev": "347bd3966bcf40e1f17b0c16c3945830811a5fab",
+        "rev": "f68143934ad78d966992c506ce1449a1a594aa1d",
         "type": "github"
       },
       "original": {
@@ -308,11 +308,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1795924971,
-        "narHash": "sha256-DCsKD/mpzwRsPryb1rEVfTEi3tpR8bRQBn1bh/4GP6w=",
+        "lastModified": 1796097778,
+        "narHash": "sha256-dB2a/4lwJwSTZvejQ9W1/yveaEw9J9MNJbDEKVpIjG0=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "f2a61a90972d0e46974cc8fdc1e54125646e3c54",
+        "rev": "3f35144cae2cc6ace66e64ac744e1adf772830d8",
         "type": "gitlab"
       },
       "original": {
@@ -451,11 +451,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796055841,
-        "narHash": "sha256-FY7SCS7c+1abJPdoQfHdx0H/oWVH5HOeMYM5kRuYwd4=",
+        "lastModified": 1796066311,
+        "narHash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "8773bc13147634e7cbde7342487fb0ee6b16314c",
+        "rev": "84b10ba48b25ae0e8a87867684e5f025f550db58",
         "type": "github"
       },
       "original": {
@@ -544,11 +544,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796000641,
-        "narHash": "sha256-R0E+07hyoXfifkGtHAfhS6ymJ1oE5qXGwwZ8LCE42tw=",
+        "lastModified": 1796115054,
+        "narHash": "sha256-VMktAc+34E3jRU+RF0aLw5wYkotxkn3IPfRfHOAXgvo=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "541bbe7336b8a40a5ed2908887fc18d983015441",
+        "rev": "78b42e93451e979ba2abcbe46db09732deb7d3e0",
         "type": "github"
       },
       "original": {
@@ -617,11 +617,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795916599,
-        "narHash": "sha256-oguzlcTvgATPZIRJtHQZy4bL/gr8Fe8etq8fE3zsfhs=",
+        "lastModified": 1796062022,
+        "narHash": "sha256-/YcZRpwASkDmi9GkWwRL1OSCqIQg4NZrQkPa/AVmz1k=",
         "owner": "natsukium",
         "repo": "mcp-servers-nix",
-        "rev": "1e66869d83cb811d2ec801caf99bb2c8f48df7e3",
+        "rev": "31c1844ead1ad033df479dbf3db037728b2c4248",
         "type": "github"
       },
       "original": {
@@ -657,11 +657,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795747999,
-        "narHash": "sha256-VTPsIOYem/zQCO1QF3cpa4pLg2EoexjX5R1u3fs3L4k=",
+        "lastModified": 1796097184,
+        "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "594c680c429be020d7130cc2b17d43c4760d17c7",
+        "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
         "type": "github"
       },
       "original": {
@@ -722,11 +722,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795952626,
-        "narHash": "sha256-OWdmQ/qRxmV4mm77AD/uJapJo11rqtjVoB0IZKKG21U=",
+        "lastModified": 1796022594,
+        "narHash": "sha256-Qe8pt4CGwko+PM9q69RPUXo2SzxUH7IRA0hUMj6rzn4=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "c0407c1190fdae51c48d00ee363f04966700007d",
+        "rev": "dc814325a5da6712f1eaa5f99cfa5f9ce4aa3cb5",
         "type": "github"
       },
       "original": {
