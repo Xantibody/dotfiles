@@ -7,6 +7,8 @@ let
     enable = true;
     cli.enable = true;
     workersUrl = "https://magical-merchant.sync.r-aizawa.com";
+    autoSync = true;
+    syncOnStart = true;
   };
   # CI が main ごとに置く .app と cli。flake.nix 側で nixpkgs を
   # follows させていないのは、この cache に当てるため
