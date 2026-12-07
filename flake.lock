@@ -92,11 +92,11 @@
     "brew-api": {
       "flake": false,
       "locked": {
-        "lastModified": 1796520551,
-        "narHash": "sha256-9bCk3enHTyGmjPOWLoBnDeEHKMt0ityMMNGbqNo2PDE=",
+        "lastModified": 1796605027,
+        "narHash": "sha256-uM/30g88QuBsmm9ko/patIcxvUZrDyvFKp3M/gCPoLA=",
         "owner": "BatteredBunny",
         "repo": "brew-api",
-        "rev": "b148587aa9c4c6ae6d007065b7f073dfdebe3ecb",
+        "rev": "8c06e2ad15ad4562abfc6de1966406fc8e50bb06",
         "type": "github"
       },
       "original": {
@@ -303,11 +303,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1796443352,
-        "narHash": "sha256-9Pxc5NyEwBjXO5BXDcs5V1AFUTEvvin6aBBtkJRrwdU=",
+        "lastModified": 1796529807,
+        "narHash": "sha256-ulVMBAQJjP2NoA54Q1GDulzwll+NbAUl3lKQRnLWytk=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "5ef15a29e9ab208a86dfd9256c16304022bf7de9",
+        "rev": "03b44cde4cd8fdccd0615a23c99c81c5d2662256",
         "type": "gitlab"
       },
       "original": {
@@ -426,11 +426,11 @@
     "ha": {
       "flake": false,
       "locked": {
-        "lastModified": 1788752317,
-        "narHash": "sha256-lbjxlykFbvEOf/YVuzxHZDzyKjT3mbhBRVA+iJ+mE2w=",
+        "lastModified": 1796426895,
+        "narHash": "sha256-HNYHcifx5VlwG3euZKdrM9Boe3ZpUOgdCAx2/iaq3sE=",
         "owner": "kawarimidoll",
         "repo": "ha",
-        "rev": "2b85027750c41d7901a5e1b84b5c46be238e21d0",
+        "rev": "b16be65ac916a24d7d283fa39371719ba63f5d20",
         "type": "github"
       },
       "original": {
@@ -446,11 +446,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796442876,
-        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
+        "lastModified": 1796531898,
+        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
         "type": "github"
       },
       "original": {
@@ -536,11 +536,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796518044,
-        "narHash": "sha256-OyqZFZYI/NJeA0bCziRJhb6/Ozx7G4W2CzndVd3Icrw=",
+        "lastModified": 1796604418,
+        "narHash": "sha256-1zBbc8D1ZU+CZdwH2yO8e3rYrkAj2EnI3JDThr9qYpU=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "caba1f7d6944fd2b1be09c10bdc03c8a0b9197c2",
+        "rev": "3d1aa2959243879016500dbbb65276a96a1f0155",
         "type": "github"
       },
       "original": {
@@ -609,11 +609,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796514426,
-        "narHash": "sha256-QvCmk9UPWosL6aJR8+4PSXVSUvh/+cPJQa59QcWjbac=",
+        "lastModified": 1796569212,
+        "narHash": "sha256-h/0C3o0uJN4yzqAGICp23cMKweKvFdwgR0O9KqTDp8k=",
         "owner": "natsukium",
         "repo": "mcp-servers-nix",
-        "rev": "48af228f9c1ac345bc980450d0e723f9a0107f21",
+        "rev": "25811bcd88f0f22db7a40f76fd5ddeba78467ed5",
         "type": "github"
       },
       "original": {
@@ -649,11 +649,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796352728,
-        "narHash": "sha256-WCJhx2FSyKfD6WUafVV0uQdMSzxHh6deihCY1P5zvRg=",
+        "lastModified": 1796591634,
+        "narHash": "sha256-IZQXVfDEH3uBVS77qbAltNd0Fjx832dkcCbbWFV4M3w=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "577bc862f3874459327c8b4cdf40c276c7e3f496",
+        "rev": "47d60cdb05938286ffaa99a5a8bdb88fff23b983",
         "type": "github"
       },
       "original": {
@@ -714,11 +714,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796022594,
-        "narHash": "sha256-Qe8pt4CGwko+PM9q69RPUXo2SzxUH7IRA0hUMj6rzn4=",
+        "lastModified": 1796554698,
+        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "dc814325a5da6712f1eaa5f99cfa5f9ce4aa3cb5",
+        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
         "type": "github"
       },
       "original": {
