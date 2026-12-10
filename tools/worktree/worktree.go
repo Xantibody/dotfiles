@@ -7,10 +7,12 @@
 //	rat hook worktree-create / worktree-remove  the same, as Claude Code's WorktreeCreate / WorktreeRemove hooks
 //
 // A new worktree gets the gitignored files .worktreeinclude names, the file
-// Claude Code reads for the worktrees it makes itself.
+// Claude Code reads for the worktrees it makes itself. A branch named
+// pr-<n> that exists nowhere starts at pull request n's head, the worktree
+// claude -w "#<n>" asks for.
 //
 // AIDEV-NOTE: Claude Code's own .claude/worktrees/<name> on branch worktree-<name> was dropped so that a session's, a subagent's and a hand-made worktree share one layout; the cost is that Claude never removes a hook-made subagent worktree, which prune covers
-// AIDEV-NOTE: replaces kawarimidoll/ha, of which only new / del / gone were ever used; its hooks (.ha/hooks) and get / pr / mv / extract / copy / link were not carried over
+// AIDEV-NOTE: replaces kawarimidoll/ha, of which only new / del / gone were ever used; its hooks (.ha/hooks) and get / mv / extract / copy / link were not carried over, and pr only as the pr-<n> branch name
 package worktree
 
 import (
@@ -55,9 +57,10 @@ func Add(dir, branch, baseRef string, stderr io.Writer) (string, error) {
 }
 
 // checkout returns the options and the commit git worktree add takes for
-// branch: the branch itself when it exists here, a branch tracking the
-// remote's when only a remote has it, and otherwise a new branch at baseRef
-// or, when baseRef is "", at the freshly fetched remote HEAD.
+// branch: the branch itself when it exists here, a new branch at baseRef
+// when one is given, a branch tracking the remote's when only a remote has
+// it, the pull request's head for pr-<n> (startAtPull), and otherwise a new
+// branch at the freshly fetched remote HEAD.
 func checkout(base, branch, baseRef string, stderr io.Writer) ([]string, string, error) {
 	if hasRef(base, "refs/heads/"+branch) {
 		return nil, branch, nil
@@ -74,6 +77,9 @@ func checkout(base, branch, baseRef string, stderr io.Writer) ([]string, string,
 	}
 	if tracked := remoteBranch(base, branch); tracked != "" {
 		return []string{"--track", "-b", branch}, tracked, nil
+	}
+	if made, err := startAtPull(base, remote, branch, stderr); err != nil || made {
+		return nil, branch, err
 	}
 	head := remote + "/HEAD"
 	if !hasRef(base, head) {

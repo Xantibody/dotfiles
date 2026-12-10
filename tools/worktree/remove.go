@@ -32,7 +32,11 @@ func Remove(dir, target string, force bool, stderr io.Writer) (string, error) {
 	if t.branch == "" {
 		return base, nil
 	}
+	up, _ := git(base, io.Discard, "rev-parse", "--symbolic-full-name", t.branch+"@{upstream}")
 	if _, err := git(base, stderr, "branch", "--quiet", "-D", t.branch); err != nil {
+		return "", err
+	}
+	if err := dropPull(base, up, stderr); err != nil {
 		return "", err
 	}
 	return base, nil

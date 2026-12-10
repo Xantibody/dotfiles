@@ -28,7 +28,8 @@ func readHook(stdin io.Reader) (hookInput, error) {
 // WorktreeCreate hook: claude -w, EnterWorktree and a subagent's
 // isolation: worktree get <base>@<name> from Add instead of
 // .claude/worktrees/<name>, and the path printed last is the worktree
-// Claude enters.
+// Claude enters. claude -w "#<n>" arrives as the name pr-<n>, which Add
+// starts at pull request n's head.
 func CreateHook() *cobra.Command {
 	return &cobra.Command{
 		Use:   "worktree-create",
