@@ -112,6 +112,7 @@ usage="󰚩 ${model}"
 [ -n "$effort" ] && usage+=" ${DIM}·${RESET} ${effort}"
 [ "$fast" = "true" ] && usage+=$' \033[33m󱐋\033[0m'
 
+# AIDEV-NOTE: used_percentage counts against the auto-compact window since 2.1.336, so the red band starts just before compaction; total_input_tokens / context_window_size, its old meaning, reads about 37% when a 1M model compacts near 400K
 usage+="${SEP}$(meter 󰧑 "$(printf '%.0f' "$ctx_pct")")"
 
 usage+=$(rate_limit 󱑏 "$h5_pct" "$h5_reset")
