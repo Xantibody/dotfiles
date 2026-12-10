@@ -19,7 +19,6 @@
         ${pkgs.lib.getExe self'.packages.rat} skill validate --offline --strict \
           --readme ${self}/configs/agents/README.md \
           --known ${inputs.osekkai}/skills/osekkai \
-          --known ${inputs.ha}/skills/ha \
           "''${dirs[@]}"
         touch $out
       '';

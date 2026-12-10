@@ -63,7 +63,7 @@ in
         ];
 
         my.skills = lib.mapAttrs (name: _: skillsDir + "/${name}") skills // {
-          # AIDEV-NOTE: ha と同じく configs/agents/skills にコピーしない。package の版と skill の版が常に揃う
+          # AIDEV-NOTE: configs/agents/skills にコピーしない。package の版と skill の版が常に揃う
           agent-browser = "${pkgs.llm-agents.agent-browser}/share/agent-browser/skills/agent-browser";
           osekkai = "${pkgs.osekkai}/share/osekkai/skills/osekkai";
         };

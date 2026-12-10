@@ -10,7 +10,7 @@
 let
   hm = config.flake.modules.homeManager;
 
-  # gate を observe で動かすリポジトリ。gitdir: の末尾の / は配下すべて (ha の worktree を含む) に当たる
+  # gate を observe で動かすリポジトリ。gitdir: の末尾の / は配下すべて (rat worktree の worktree を含む) に当たる
   observed = [ "~/Repository/private/github.com/Xantibody/dotfiles/" ];
 in
 {

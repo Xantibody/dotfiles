@@ -41,7 +41,7 @@ in
         "mdsf"
         "git"
         "verify-gate"
-        "ha"
+        "worktree"
         "claude"
         "cclens"
         "agents"

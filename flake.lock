@@ -423,22 +423,6 @@
         "type": "gitlab"
       }
     },
-    "ha": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796426895,
-        "narHash": "sha256-HNYHcifx5VlwG3euZKdrM9Boe3ZpUOgdCAx2/iaq3sE=",
-        "owner": "kawarimidoll",
-        "repo": "ha",
-        "rev": "b16be65ac916a24d7d283fa39371719ba63f5d20",
-        "type": "github"
-      },
-      "original": {
-        "owner": "kawarimidoll",
-        "repo": "ha",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -929,7 +913,6 @@
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts",
         "flake-utils": "flake-utils",
-        "ha": "ha",
         "home-manager": "home-manager",
         "ichigyo-ls": "ichigyo-ls",
         "import-tree": "import-tree",
