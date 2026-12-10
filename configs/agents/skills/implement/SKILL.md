@@ -8,7 +8,7 @@ when_to_use: Whenever the user asks to implement a feature, fix a bug, add funct
 
 Shape the code by the global instructions' Code Structure and Running Behaviour. Use `check` to run the project's checks, and `commit` when ready to commit.
 
-Before starting, run `git branch --show-current`. Whether new work belongs on the default branch or its own branch is a per-repository decision (the repo's CLAUDE.md usually says; a single-maintainer repo often commits straight to the default), so follow that rather than a fixed rule. When it gets its own branch, cut it with `ha new <type>/<slug>` rather than `git switch -c`, and run every command against the `<base>@<branch>` worktree (the `ha` skill has the layout); the base checkout stays on the default branch. What is never fine is beginning on an unrelated non-default branch without asking — the work ends up in someone else's PR.
+Before starting, run `git branch --show-current`. Whether new work belongs on the default branch or its own branch is a per-repository decision (the repo's CLAUDE.md usually says; a single-maintainer repo often commits straight to the default), so follow that rather than a fixed rule. When it gets its own branch, cut it as a worktree rather than with `git switch -c`; the base checkout stays on the default branch. In Claude Code that is the `EnterWorktree` tool with the name `<type>/<slug>`: its WorktreeCreate hook runs `rat worktree add`, and the session moves into `<base>@<type>/<slug>`. Elsewhere run `rat worktree add <type>/<slug>` and run every command against the path it prints. What is never fine is beginning on an unrelated non-default branch without asking — the work ends up in someone else's PR.
 
 ## Goal
 

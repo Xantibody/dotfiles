@@ -95,6 +95,26 @@
           }
         ]
       }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rat hook worktree-create"
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rat hook worktree-remove"
+          }
+        ]
+      }
     ]
   },
   "plansDirectory": ".ai/plans",

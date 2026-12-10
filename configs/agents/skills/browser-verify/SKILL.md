@@ -83,7 +83,8 @@ The pull-request skill's Screenshots gate asks for a pair only when the
 text would otherwise be describing pixels. When it opens:
 
 1. **Before** is the base branch, not a memory of it. Run the base in its
-   own worktree next to the repo (`ha` layout, `<repo>@main`) on a second
+   own worktree next to the repo (`git worktree add --detach <repo>@main
+   origin/main`, removed after with `rat worktree remove -f`) on a second
    port, or stash and restart if the app is cheap to restart. Same URL
    path, same viewport, same state (logged in or not, same data).
 2. Capture both into the temp directory that holds the PR body, so the

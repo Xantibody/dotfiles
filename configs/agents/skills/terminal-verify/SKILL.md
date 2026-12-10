@@ -78,7 +78,8 @@ account, not git's — and turn that module off in a `--setup`, with
 ## Before / after for a PR
 
 1. **Before** is the base branch, not a memory of it. Check it out in its
-   own worktree next to the repo (`ha` layout, `<repo>@main`) and rerun
+   own worktree next to the repo (`git worktree add --detach <repo>@main
+   origin/main`, removed after with `rat worktree remove -f`) and rerun
    `rat shot` with the config path pointing there. Same size, same font,
    same commands.
 2. Capture both into the PR body's temp directory, so the paths on
