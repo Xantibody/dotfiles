@@ -365,3 +365,25 @@ func TestRemoveOfADetachedWorktreeNeedsForceAndKeepsBranches(t *testing.T) {
 		t.Errorf("main worktree's branch = %q, want main untouched", got)
 	}
 }
+
+// A branch with a slash puts the worktree one directory down (repo@feat/x);
+// removing it does not leave the empty repo@feat behind.
+func TestRemoveLeavesNoEmptyDirectoryForASlashedBranch(t *testing.T) {
+	repo := fresh(t)
+	if _, err := Add(repo, "feat/x", "", &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	keep, err := Add(repo, "fix/y", "", &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Remove(repo, "feat/x", false, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	if exists(repo + "@feat") {
+		t.Errorf("%s@feat is left behind", repo)
+	}
+	if !exists(keep) {
+		t.Errorf("%s, a neighbour, was removed", keep)
+	}
+}

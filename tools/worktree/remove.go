@@ -2,7 +2,9 @@ package worktree
 
 import (
 	"io"
+	"os"
 	"path/filepath"
+	"strings"
 )
 
 // Remove deletes the worktree target names (a branch, a path, or "" for the
@@ -26,6 +28,7 @@ func Remove(dir, target string, force bool, stderr io.Writer) (string, error) {
 	if _, err := git(base, stderr, "worktree", "remove", "--force", t.path); err != nil {
 		return "", err
 	}
+	removeEmptyParents(t.path, filepath.Dir(base))
 	if t.branch == "" {
 		return base, nil
 	}
@@ -33,6 +36,17 @@ func Remove(dir, target string, force bool, stderr io.Writer) (string, error) {
 		return "", err
 	}
 	return base, nil
+}
+
+// removeEmptyParents removes the directories above path that are left empty
+// (repo@feat once repo@feat/x is gone), stopping at stop, the directory the
+// main working tree sits in. A directory that still holds anything stays.
+func removeEmptyParents(path, stop string) {
+	for d := filepath.Dir(path); d != stop && strings.HasPrefix(d, stop); d = filepath.Dir(d) {
+		if os.Remove(d) != nil {
+			return
+		}
+	}
 }
 
 // keepsWork returns why removing t would lose work, or nil when it would
