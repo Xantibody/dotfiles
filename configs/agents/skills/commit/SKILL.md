@@ -57,4 +57,4 @@ When asked to commit changes:
 5. Compose the commit message following the format
 6. If the user provides a message, reformat it to follow these rules
 
-Committing ends here. `git push` is deny-listed on purpose — don't chain it after the commit; report the commit and let the user push.
+Committing ends here — don't chain a push after the commit. Pushing a branch is the `pull-request` skill's step; a push to main is deny-listed and stays the user's, so on the default branch report the commit and let the user push.

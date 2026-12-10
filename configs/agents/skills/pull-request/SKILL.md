@@ -393,7 +393,7 @@ repo's visibility. If some attachments fail, gh still creates the PR
 and exits non-zero; read the body back for a reference left
 unrewritten.
 
-## Verify, hand off the push, create
+## Verify, push, create
 
 Write the body outside the worktree so a later `git add -A` can't swallow
 it. Take a directory from `mktemp -d` once and spell its path out in every
@@ -412,20 +412,25 @@ body with findings left.
 Before the push, run the project's checks via the `check` skill. A PR that
 fails its own repo's fmt/check burns a review round on nothing.
 
-`git push` is deny-listed on purpose — the user pushes. If the branch is not
-on the remote yet, hand over the exact command with the real branch
-substituted, in the form `! git push -u origin <branch>`, and continue once
-they have run it:
+Push the branch yourself, naming it. `rat hook deny` refuses a push to main,
+one that names no branch (`git push`, `git push origin`, `git push -u origin
+HEAD`) and one with an option outside `-u`, `-f`, `--force-with-lease`, `-o`
+and a few quiet ones: main is the user's to push, and a push whose
+destination is not in its text cannot be checked against that. A denial on
+main means the branch step above went wrong; go back to it rather than
+around the rule:
 
 ```bash
+git push -u origin <branch>
 gh pr create --base "$BASE" --title "<title>" --body-file <dir>/pr-body.md
 gh pr checks --watch
 ```
 
 Use `--body-file`, not `--body` (which mangles newlines and mermaid fences).
 Add `--attach` for each screenshot the body references (see Screenshots).
-If `gh pr create` is denied too, that is the user's decision, not an obstacle
-to route around — hand that command over the same way.
+If the push or `gh pr create` is denied at the prompt, that is the user's
+decision, not an obstacle to route around — hand over the exact command, in
+the form `! <command>`, and continue once they have run it.
 
 ## Report
 

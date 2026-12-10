@@ -1,5 +1,5 @@
 # codex execpolicy rules for the commands configs/agents/settings.json denies
-# Claude: sleep, rm -rf and git push are forbidden here. curl is not listed;
+# Claude: sleep, rm -rf and a push to main are forbidden here. curl is not listed;
 # the workspace-write sandbox cuts the network, so it already needs approval.
 # Installed as /etc/codex/rules/deny.rules, so they load from the system
 # config layer with no hook trust to grant.
@@ -44,12 +44,31 @@ prefix_rule(
     not_match = ["rm -f build.log"],
 )
 
-# The sandbox already asks before git push reaches the network; forbidden
-# refuses it even when the session runs with network access or full access.
+# Claude refuses a push to main and one whose destination the text does not
+# show (bare `git push`, `git push origin`, `... HEAD`). A prefix rule cannot
+# tell that a command ends after `git push`, so here every push prompts, also
+# under full access where the sandbox would not, and one naming main is
+# forbidden; when several rules match, the strictest decision wins.
 prefix_rule(
     pattern = ["git", "push"],
-    decision = "forbidden",
-    justification = "git push is left to the user. Commit, then report the commit and let the user push.",
-    match = ["git push", "git push -u origin x"],
+    decision = "prompt",
+    justification = "A push needs the user's approval: check that it does not go to main.",
+    match = ["git push", "git push -u origin feat/x"],
     not_match = ["git status", "git commit -m push"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", ["main", "HEAD:main"]],
+    decision = "forbidden",
+    justification = "A push to main is left to the user. Push a branch of its own and open a PR, or report the commit and let the user push.",
+    match = ["git push origin main", "git push origin HEAD:main"],
+    not_match = ["git push origin feat/x"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["-u", "--set-upstream", "-f", "--force", "--force-with-lease"], "origin", ["main", "HEAD:main"]],
+    decision = "forbidden",
+    justification = "A push to main is left to the user. Push a branch of its own and open a PR, or report the commit and let the user push.",
+    match = ["git push -u origin main", "git push --force origin HEAD:main"],
+    not_match = ["git push -u origin feat/x"],
 )

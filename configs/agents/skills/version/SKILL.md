@@ -75,7 +75,7 @@ Before tagging, make sure the tree is clean and the checks pass (`check` skill).
 
 After creating the tag, confirm success with `git tag -l "v<VERSION>"` and display the message with `git tag -n999 "v<VERSION>"`.
 
-A tag that only exists locally is the failure mode here — it is easy to forget, and nothing reminds you. `git push` is deny-listed on purpose, so hand the user the exact command in the form `! git push origin v<VERSION>` and say plainly that the tag is not on the remote until they run it. Close the report with the tag's page, marked 「push 後に有効」 since it does not exist until the push, bare on its own line as the `osekkai` skill describes:
+A tag that only exists locally is the failure mode here — it is easy to forget, and nothing reminds you. Push it by name, `git push origin v<VERSION>`; the user started this skill with `/version`, and that is the go-ahead for the tag to leave the machine. If the push is denied at the prompt, hand over the same command in the form `! git push origin v<VERSION>` and say plainly that the tag is not on the remote until they run it, marking the page below 「push 後に有効」. Close the report with the tag's page, bare on its own line as the `osekkai` skill describes:
 
 ```text
 https://github.com/<owner>/<repo>/releases/tag/v<VERSION>

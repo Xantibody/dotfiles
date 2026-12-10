@@ -27,7 +27,7 @@ let
         command = "${pkgs.llm-agents.codegraph}/bin/codegraph"
         args = ["serve", "--mcp"]
       '';
-      # Claude の permissions.deny に当たる sleep・rm -rf・git push の拒否。codex は各層の rules/*.rules を
+      # Claude の permissions.deny に当たる sleep・rm -rf・main への push の拒否。codex は各層の rules/*.rules を
       # execpolicy として読み、forbidden は承認方針や sandbox の設定より先に効く
       environment.etc."codex/rules/deny.rules".source = ./codex-rules/deny.rules;
     };
