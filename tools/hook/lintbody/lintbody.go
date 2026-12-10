@@ -5,10 +5,7 @@
 // stderr for Claude. A body passed with --body cannot be linted, so that is
 // blocked too.
 //
-// The hook is registered by the frontmatter of the pull-request and issue
-// skills, not settings.json: it is active only in a session that invoked one
-// of them, and other Bash calls do not carry it.
-//
+// AIDEV-NOTE: registered in settings.json for every Bash call, not in the pull-request and issue skills' frontmatter, because Claude Code drops a skill's hooks on /clear and /resume
 // AIDEV-NOTE: each Bash call is its own process, so --body-file must be a literal path; a variable or substitution is refused rather than guessed at
 // AIDEV-NOTE: the command is parsed with mvdan.cc/sh rather than grepped, so gh written in a heredoc or an echo (a report quoting gh) does not lint twice, and a wrapper (rtk gh) does not hide it
 package lintbody

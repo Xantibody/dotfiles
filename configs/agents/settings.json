@@ -83,6 +83,10 @@
           {
             "type": "command",
             "command": "rat hook gh-guard"
+          },
+          {
+            "type": "command",
+            "command": "rat hook lint-body"
           }
         ]
       },

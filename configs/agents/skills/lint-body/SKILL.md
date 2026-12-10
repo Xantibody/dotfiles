@@ -13,14 +13,14 @@ check that runs on the result before it reaches GitHub.
 ## The gate
 
 A body is linted before `gh` sees it, and the lint is the gate, not the
-prose rules: the `pull-request` and `issue` skills register a PreToolUse
-hook (`rat hook lint-body`, from their frontmatter) that runs the same check
-on the `--body-file` of `gh pr create` / `gh pr edit` / `gh issue create`
-/ `gh issue comment`, prints the findings, and refuses the command while
-any remain. It stays registered for the rest of the session once either
-skill has been invoked. codex ignores frontmatter hooks, so there the
-`lint-body` step written in those skills' bodies is the only gate — do
-not skip it.
+prose rules: a PreToolUse hook in Claude Code's `settings.json`
+(`rat hook lint-body`) runs the same check on the `--body-file` of
+`gh pr create` / `gh pr edit` / `gh issue create` / `gh issue comment`,
+prints the findings, and refuses the command while any remain. It runs
+on every Bash call, whether or not a skill was loaded, so `/clear` and
+`/resume` do not drop it. codex has no such hook, so there the
+`lint-body` step written in the `pull-request` and `issue` skills is the
+only gate — do not skip it.
 
 ```bash
 lint-body <path>         # 指摘を見る

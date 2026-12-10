@@ -2,7 +2,7 @@
 # ルールの選定と自前ルールは configs/agents/textlint/ にあり、`lint-body <file>` がそれを読む。
 # osekkai のルールは osekkai 本体 (flake input) が持つ。
 # skill が本文を書いた後に lint-body を回し、`gh pr create` などの --body-file は
-# `rat hook lint-body` (pull-request / issue skill の frontmatter が登録する PreToolUse hook、
+# `rat hook lint-body` (configs/agents/settings.json が全 Bash に掛ける PreToolUse hook、
 # modules/rat.nix) が PATH の lint-body でもう一度かけて、指摘が残っていればコマンドを止める。
 #
 # claude feature の一部なので `_` 始まりにして import-tree から外し、claude.nix が imports で読む。
