@@ -19,7 +19,7 @@ func execute(t *testing.T, stdin string) (string, error) {
 }
 
 func TestCommandDeniesFromStdin(t *testing.T) {
-	out, err := execute(t, `{"tool_name":"Bash","tool_input":{"command":"git push"}}`)
+	out, err := execute(t, `{"tool_name":"Bash","tool_input":{"command":"rm -rf dir"}}`)
 	if err != nil {
 		t.Fatalf("Execute: %v", err)
 	}

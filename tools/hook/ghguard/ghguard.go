@@ -5,8 +5,8 @@
 // passes with no output.
 //
 // The agent runs with the user's admin token, so gh api -X PUT
-// .../contents/<path> writes to main without the git push that rat hook deny
-// refuses, and a ruleset's bypass applies to it. A write the user started
+// .../contents/<path> writes to main without the git push to main that
+// rat hook deny refuses, and a ruleset's bypass applies to it. A write the user started
 // (the branch-protection skill, say) goes through after one confirmation.
 //
 // AIDEV-NOTE: a mid-pattern ask rule such as `Bash(gh api * rulesets*)` was rejected: whether it matches depends on argument order and where -X sits
