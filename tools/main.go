@@ -18,6 +18,7 @@ import (
 	"github.com/Xantibody/dotfiles/tools/skill/validate"
 	"github.com/Xantibody/dotfiles/tools/verifygate"
 	"github.com/Xantibody/dotfiles/tools/version"
+	"github.com/Xantibody/dotfiles/tools/worktree"
 )
 
 // buildVersion is set by the nix build with -ldflags "-X main.buildVersion=...".
@@ -26,8 +27,10 @@ var buildVersion = "dev"
 func main() {
 	root := cli.Root(
 		version.Command(buildVersion),
-		hook.Command(deny.Command(), ghguard.Command(), anchors.Command(), lintbody.Command()),
+		hook.Command(deny.Command(), ghguard.Command(), anchors.Command(), lintbody.Command(),
+			worktree.CreateHook(), worktree.RemoveHook()),
 		verifygate.Command(),
+		worktree.Command(),
 		skill.Command(validate.Command()),
 		shot.Command(),
 		checklist.Command(),
