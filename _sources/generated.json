@@ -211,7 +211,7 @@
   },
   "tiny-inline-diagnostic": {
     "cargoLock": null,
-    "date": "2026-11-25",
+    "date": "2026-12-10",
     "extract": null,
     "name": "tiny-inline-diagnostic",
     "passthru": null,
@@ -223,12 +223,12 @@
       "name": null,
       "owner": "rachartier",
       "repo": "tiny-inline-diagnostic.nvim",
-      "rev": "6e8ced487784ddc1e2dabf58a379b3d84b333b16",
-      "sha256": "sha256-c1EMkGk5jYh6WHhkzzm9w3Ebh4EEE4YxjZNDF9TxdJg=",
+      "rev": "02804864ff560cf99be11ba4e5a0a7ef62f8593b",
+      "sha256": "sha256-6j29IJ7MtqCzz56ZKSB30js9fcfOZGBDN0MBEqYOpiU=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "6e8ced487784ddc1e2dabf58a379b3d84b333b16"
+    "version": "02804864ff560cf99be11ba4e5a0a7ef62f8593b"
   },
   "vim-qfreplace": {
     "cargoLock": null,
