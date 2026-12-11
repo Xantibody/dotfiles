@@ -127,15 +127,15 @@
   };
   tiny-inline-diagnostic = {
     pname = "tiny-inline-diagnostic";
-    version = "6e8ced487784ddc1e2dabf58a379b3d84b333b16";
+    version = "02804864ff560cf99be11ba4e5a0a7ef62f8593b";
     src = fetchFromGitHub {
       owner = "rachartier";
       repo = "tiny-inline-diagnostic.nvim";
-      rev = "6e8ced487784ddc1e2dabf58a379b3d84b333b16";
+      rev = "02804864ff560cf99be11ba4e5a0a7ef62f8593b";
       fetchSubmodules = false;
-      sha256 = "sha256-c1EMkGk5jYh6WHhkzzm9w3Ebh4EEE4YxjZNDF9TxdJg=";
+      sha256 = "sha256-6j29IJ7MtqCzz56ZKSB30js9fcfOZGBDN0MBEqYOpiU=";
     };
-    date = "2026-11-25";
+    date = "2026-12-10";
   };
   vim-qfreplace = {
     pname = "vim-qfreplace";
