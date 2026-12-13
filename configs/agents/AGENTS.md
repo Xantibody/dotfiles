@@ -87,6 +87,13 @@ record it in `docs/architecture.md`.
   that calls a service sits in a separate file from code that does not,
   and an operation receives its services as parameters, so a test passes
   a fake instead of mocking a module.
+- An interface is declared where it is used: a use case or an operation
+  that takes a service declares, beside its steps, only the methods it
+  calls, so a test can pass a fake. A shared interface named after a role
+  (`domain/messaging.go`), and in each service a file named after that
+  role (`slack/messaging.go`), come only once two services fill the role
+  and the code swaps between them in production; the services still
+  import nothing from the domain.
 - When two placements are otherwise equal, the one that is easier to
   test wins.
 - Inside a UI program, places split by product noun (`note`, `search`):
@@ -130,7 +137,10 @@ record it in `docs/architecture.md`.
   its source.
 - A file's name says what it is without opening it. One that needs
   explaining (an OpenAPI dump among the services) is in the wrong place or
-  under the wrong name.
+  under the wrong name, and so is one that only repeats its directory's
+  name (`switchbot/switchbot.go`). Inside a directory each file is named
+  after the role it plays there, the client and its constructor included
+  (`switchbot/client.go`, `switchbot/status.go`, `r2/object.go`).
 - Inside a place, names come from the product's own words — its docs,
   its UI strings, its command and tool names — and siblings stay at one
   level: the first level names product nouns (`note`, `search`, `sync`),
@@ -219,8 +229,9 @@ Close relatives, for vocabulary rather than to adopt wholesale:
 
 - Ports & Adapters (Hexagonal) and Clean Architecture: service code is the
   adapters at the edge, use cases are in the middle, dependencies point
-  inward. Here a domain operation takes the service itself as a parameter
-  instead of declaring a port for it.
+  inward. Here a consumer declares only the methods it calls, and a shared
+  port waits for a second service in the same role, as
+  traPtitech/NeoShowcase's `domain/backend.go` does for Docker and k8s.
 - Rails / Laravel thin jobs: `app/jobs` lists the steps, service objects
   do the work.
 - Temporal workflows and activities: the workflow is the steps only, an
