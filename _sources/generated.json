@@ -127,7 +127,7 @@
   },
   "skkeleton": {
     "cargoLock": null,
-    "date": "2026-11-28",
+    "date": "2026-12-12",
     "extract": null,
     "name": "skkeleton",
     "passthru": null,
@@ -139,12 +139,12 @@
       "name": null,
       "owner": "vim-skk",
       "repo": "skkeleton",
-      "rev": "2e68be0fa1d3f3bfdb15aeef22aa5b4d32022034",
-      "sha256": "sha256-ZiwABUqPLVCO+Fa0z6FKf3WjlZwryeFmY9FRleYjh2E=",
+      "rev": "b2f300fe35883a2c723cc791708dd29375ed77db",
+      "sha256": "sha256-89/pR1eLBf9nWJ7apfYql/z5p+gq7ipj00VBtWvgWpE=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "2e68be0fa1d3f3bfdb15aeef22aa5b4d32022034"
+    "version": "b2f300fe35883a2c723cc791708dd29375ed77db"
   },
   "smooth-cursor": {
     "cargoLock": null,
