@@ -22,6 +22,11 @@ in
       inherit (pkgs.stdenv.hostPlatform) isDarwin;
       app = "${config.programs.felis.package}/Applications/felis.app";
 
+      # felis のセッションで動かすシェル。macOS のログインシェルは zsh のままなので felis 側で指定する
+      # AIDEV-NOTE: chsh で fish に変えないのは会社の Mac が Kandji 管理だから。
+      # users.users.shell は knownUsers に入れないと効かず、入れると nix-darwin がユーザを管理しだす
+      fish = lib.getExe pkgs.fish;
+
       # 窓を 1 つのグループ (tag group:<name>) のセッションの中に留める。中身は felis-group.sh
       felis-group = pkgs.writeShellApplication {
         name = "felis-group";
@@ -32,11 +37,8 @@ in
           pkgs.rust-petname
         ];
         runtimeEnv = {
-          # headless の spawn は felis の [shell] を読まず、macOS のログインシェルは zsh のままなので、
-          # felis-group が作るセッションには fish を明示する
-          # AIDEV-NOTE: chsh で fish に変えないのは会社の Mac が Kandji 管理だから。
-          # users.users.shell は knownUsers に入れないと効かず、入れると nix-darwin がユーザを管理しだす
-          FELIS_GROUP_SHELL = lib.getExe pkgs.fish;
+          # headless の spawn は下の [shell] を読まないので、felis-group が作るセッションには fish を明示する
+          FELIS_GROUP_SHELL = fish;
         }
         # Hyper+Q と同じく LaunchServices 経由で .app として窓を開く
         // lib.optionalAttrs isDarwin { FELIS_GROUP_APP = app; };
@@ -99,6 +101,12 @@ in
             };
           };
           cursor.color = "#3d2b5a";
+
+          # コマンドなしで開いた窓と new_session のシェル。-l は felis が足さない
+          shell.command = [
+            fish
+            "-l"
+          ];
 
           # タイトルバーを出さない
           window.decorations = false;
