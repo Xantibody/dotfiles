@@ -31,9 +31,13 @@ read_origin() {
 #   other_groups   the menu lines of the groups the origin is not in: the group
 #                  tag, a tab, then its name, padded to the longest, and the
 #                  directories of its sessions
+#   closed_groups  the lines of the groups no window shows, as other_groups
+#                  without the tag, the untagged sessions last as "-"
+#   latest_wanted  the id of the most recently used session of the group named
+#                  $wanted; the roster lists the most recently used first
 roster() {
 	felis sessions list --format json |
-		jq -r --arg origin "${origin:-}" --arg picker "${FELIS_SESSION_ID:-}" --arg home "$HOME" '
+		jq -r --arg origin "${origin:-}" --arg picker "${FELIS_SESSION_ID:-}" --arg home "$HOME" --arg wanted "${wanted:-}" '
     def group: [.tags[] | select(startswith("group:"))][0] // "";
     def created: [.tags[] | select(startswith("created:")) | ltrimstr("created:") | tonumber][0] // 0;
     def origin: .sessions[] | select(.id == $origin);
@@ -51,9 +55,14 @@ roster() {
     def this_group: ring | widest(command) as $commands | .[] | "\(.id)\t\(summary($commands))";
     def every_group: [live] | widest(group_name) as $names | widest(command) as $commands
       | sort_by(group, created, .id)[] | "\(.id)\t\(group_name | pad($names))  \(summary($commands))";
+    def group_line($names): "\(.[0] | group_name | pad($names))  \(map(dir) | unique | join(" "))";
     def other_groups: (origin | group) as $own | [live | select(group != "" and group != $own)]
       | widest(group_name) as $names
-      | group_by(group)[] | "\(.[0] | group)\t\(.[0] | group_name | pad($names))  \(map(dir) | unique | join(" "))";
+      | group_by(group)[] | "\(.[0] | group)\t\(group_line($names))";
+    def closed_groups: [live] | group_by(group) | map(select(all(.[]; (.attachments | length) == 0)))
+      | sort_by(.[0] | group == "") | (map(.[0]) | widest(group_name)) as $names
+      | .[] | group_line($names);
+    def latest_wanted: first(live | select(group_name == $wanted)) | .id;
   '"$1"
 }
 
@@ -179,6 +188,19 @@ kill_origin() {
 	felis sessions kill "$origin"
 }
 
+# For the menus outside felis: opens a window on the group named $1 as
+# closed_groups names it
+reopen() {
+	wanted=${1:?is missing: the name of a group as felis-group closed prints it}
+	local id
+	id=$(roster 'latest_wanted')
+	if [ -z "$id" ]; then
+		echo "felis-group: the group $wanted has no live session" >&2
+		exit 1
+	fi
+	open_window "$id"
+}
+
 # Starts a session of the group tag $1 (untagged when empty) in the directory $2
 # and prints its id. The created tag orders the group's ring.
 spawn() {
@@ -242,12 +264,14 @@ previous) switch_to_neighbour -1 ;;
 new-session) new_session ;;
 new-group) new_group ;;
 list) list "${2:-}" ;;
+closed) roster 'closed_groups' ;;
+reopen) reopen "${2:-}" ;;
 pick) pick ;;
 join) join ;;
 leave) leave ;;
 kill) kill_origin ;;
 *)
-	echo "usage: felis-group next|previous|new-session|new-group|pick|join|kill|leave|list" >&2
+	echo "usage: felis-group next|previous|new-session|new-group|pick|join|kill|leave|list|closed|reopen" >&2
 	exit 2
 	;;
 esac

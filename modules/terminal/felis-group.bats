@@ -452,3 +452,54 @@ FZF
   [ "$status" -eq 0 ]
   [ ! -s "$calls" ]
 }
+
+@test "closed lists the groups no window shows, by name with their directories, the untagged ones last" {
+  {
+    session u | with '{cwd: "file://host/src/loose"}'
+    session a group:fox created:1 | with '{attachments: [{}], cwd: "file://host/src/a"}'
+    session b group:fox created:2 | with '{cwd: "file://host/src/b"}'
+    session y group:robin created:2 | with '{cwd: "file://host/src/blog"}'
+    session x group:owl created:1 | with '{cwd: "file://host/src/x"}'
+    session z group:robin created:1 | with '{cwd: "file://host/src/api"}'
+  } | roster
+
+  felis_group closed
+
+  [ "$status" -eq 0 ]
+  [ "$output" = $'owl    x\nrobin  api blog\n-      loose' ]
+}
+
+@test "reopen opens a window on the most recently used session of the named group" {
+  {
+    session x group:owl created:1
+    session b group:fox created:2
+    session a group:fox created:1
+  } | roster
+
+  felis_group reopen fox
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = "felis attach b" ]
+}
+
+@test "reopen names the group and opens nothing when it has no live session" {
+  session x group:owl created:1 | roster
+
+  felis_group reopen fox
+
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"fox"* ]]
+  [ ! -s "$calls" ]
+}
+
+@test "reopen opens the untagged sessions by the name -" {
+  {
+    session x group:owl created:1
+    session u
+  } | roster
+
+  felis_group reopen -
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = "felis attach u" ]
+}

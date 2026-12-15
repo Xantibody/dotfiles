@@ -229,9 +229,9 @@ in
           # `felis-group new-group` で新しいグループの窓を開く
           felis-group
           # Linux は waybar の custom/felis のクリック、macOS は skhd の cmd+shift+space から開くメニュー。
-          #   felis-menu attach: 選んだセッションに窓を 1 枚足す (付いている窓はそのまま残る)
+          #   felis-menu attach: 窓のないグループを選んで窓を開く。1 グループ 1 窓なので、窓のあるグループは出さない
           #   felis-menu manage: 選んだセッションの窓を全部外すか、セッションごと消す。続けて何個でも
-          #   felis-menu all: 選んだセッションに attach / evict / kill のどれかをする (macOS 用)。attach 以外は続けて何個でも
+          #   felis-menu all: attach の一覧の最後の行 (… sessions) から manage に入る (macOS 用)
           # Linux の見た目は waybar の Bluetooth メニューの rasi を借り、見出しと幅だけ差し替える。
           # macOS は rofi の代わりに Spotlight 風の choose を出す
           (pkgs.writeShellApplication {
@@ -239,6 +239,7 @@ in
             runtimeInputs = [
               config.programs.felis.package
               pkgs.jq
+              felis-group
             ]
             ++ lib.optional isDarwin pkgs.choose-gui;
             text = ''
@@ -260,43 +261,41 @@ in
                   | menu | awk '{ print $2 }'
               }
 
-              attach_session() {
-                ${
-                  # Hyper+Q と同じく LaunchServices 経由で .app として起動する。.app の実行ファイル
-                  # (felis-client) も attach を受け付ける
-                  if isDarwin then
-                    ''exec /usr/bin/open -na "${app}" --args attach "$1"''
-                  else
-                    ''exec felis attach "$1"''
-                }
+              # evict / kill の後は一覧に戻り、Esc で抜けるまで続けて片付けられる。
+              # 操作の選択を Esc で閉じても一覧に戻る。殺す前に leave を通し、窓をグループの
+              # 次のセッションへ移すか、グループ最後のセッションなら閉じる
+              # AIDEV-NOTE: 複数選択にしないのは、macOS の choose に複数選択が無いから
+              manage() {
+                while id=$(pick) && [ -n "$id" ]; do
+                  case "$(printf 'Evict windows\nKill session\n' | menu)" in
+                    "Evict windows") felis sessions evict "$id" ;;
+                    "Kill session")
+                      # pick は short_id を返すが、felis-group は完全な id で一覧と突き合わせる
+                      FELIS_SESSION_ID=$(felis sessions info "$id" --format json | jq -r .id) felis-group leave
+                      felis sessions kill "$id"
+                      ;;
+                  esac
+                done
               }
 
+              # 窓のないグループを 1 行ずつ出す。行の先頭の語がグループ名
               case "''${1:-}" in
                 attach)
-                  id=$(pick)
-                  [ -n "$id" ] || exit 0
-                  attach_session "$id"
+                  name=$(felis-group closed | menu | awk '{ print $1 }')
+                  [ -n "$name" ] || exit 0
+                  exec felis-group reopen "$name"
                   ;;
-                # evict / kill の後は一覧に戻り、Esc で抜けるまで続けて片付けられる。
-                # 操作の選択を Esc で閉じても一覧に戻る
-                # AIDEV-NOTE: 複数選択にしないのは、macOS の choose に複数選択が無いから
-                manage)
-                  while id=$(pick) && [ -n "$id" ]; do
-                    case "$(printf 'Evict windows\nKill session\n' | menu)" in
-                      "Evict windows") felis sessions evict "$id" ;;
-                      "Kill session") felis sessions kill "$id" ;;
-                    esac
-                  done
-                  ;;
-                # Attach は attach_session が exec するので、そこでループごと終わる
+                manage) manage ;;
                 all)
-                  while id=$(pick) && [ -n "$id" ]; do
-                    case "$(printf 'Attach\nEvict windows\nKill session\n' | menu)" in
-                      "Attach") attach_session "$id" ;;
-                      "Evict windows") felis sessions evict "$id" ;;
-                      "Kill session") felis sessions kill "$id" ;;
-                    esac
-                  done
+                  name=$({
+                    felis-group closed
+                    echo "… sessions"
+                  } | menu | awk '{ print $1 }')
+                  case "$name" in
+                    "") exit 0 ;;
+                    "…") manage ;;
+                    *) exec felis-group reopen "$name" ;;
+                  esac
                   ;;
                 *)
                   echo "usage: felis-menu attach|manage|all" >&2

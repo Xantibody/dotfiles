@@ -302,7 +302,7 @@
     "return-type": "json",
     "format": " {}",
     "interval": 2,
-    // 左: 選んだセッションを窓で開く / 中: 新しいグループの窓 / 右: 窓を外すか消す
+    // 左: 窓のないグループを窓で開く / 中: 新しいグループの窓 / 右: 窓を外すか消す
     "on-click": "felis-menu attach",
     "on-click-middle": "felis-group new-group",
     "on-click-right": "felis-menu manage"
