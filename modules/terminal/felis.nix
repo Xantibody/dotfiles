@@ -64,6 +64,112 @@ in
           verb
         ];
       };
+
+      # felis に split も tab もない。タブに当たるのはセッションで、
+      # kitty でタブ操作だった chord をセッション操作に当てる。
+      # 窓は自分のグループのセッションだけを行き来するので、daemon の全セッションを巡る
+      # felis の new_session / switch_session ではなく felis-group を呼ぶ。
+      # desc は keymap に入らず、chord の一覧を出すためだけに持つ
+      # AIDEV-NOTE: kitty の新しい窓 ctrl+shift+enter (同じグループを新しい窓で開く) は外した。
+      # 1 つのグループを 2 枚の窓で開くと窓とグループの対応が分からなくなる。新しい窓は Hyper+Q で新しいグループにする
+      # split の ctrl+shift+\ と ctrl+shift+- は当てる先がないので、
+      # ctrl+shift+- は felis 既定の文字縮小のまま
+      chords = [
+        {
+          key = "ctrl+shift+t";
+          action = group "new-session";
+          desc = "グループに新しいセッションを開く";
+        }
+        {
+          key = "ctrl+shift+right";
+          action = group "next";
+          desc = "グループの次のセッションへ";
+        }
+        {
+          key = "ctrl+shift+left";
+          action = group "previous";
+          desc = "グループの前のセッションへ";
+        }
+        # グループのセッションを which-key 風のメニューで選ぶ
+        {
+          key = "ctrl+shift+space";
+          action = menu "pick";
+          desc = "グループのセッションをメニューから選ぶ";
+        }
+        # この窓のセッションを別のグループか新しいグループに入れる。Spotlight やコマンド付きで
+        # 開いたタグなしのセッションをグループに迎えるため
+        {
+          key = "ctrl+shift+g";
+          action = menu "join";
+          desc = "この窓のセッションを別のグループか新しいグループに入れる";
+        }
+        # メニューで確かめてから殺し、窓はグループの次のセッションへ移すか、最後の 1 つなら閉じる。
+        # 窓を閉じるだけならセッションは残る。
+        # AIDEV-NOTE: felis の kill_session は使わない。セッションを先に消すので、シェルの終了フックが
+        # 動く頃には窓が別グループのセッションへ移っている
+        {
+          key = "ctrl+shift+w";
+          action = menu "kill";
+          desc = "メニューで確かめてセッションを殺す";
+        }
+        # AIDEV-NOTE: kitty の close_tab にあった ctrl+shift+q は当てない。Hyper+Q / $mod+Q が
+        # felis を開くキーなので、q で消えると紛らわしい
+        {
+          key = "ctrl+shift+k";
+          action = menu "kill";
+          desc = "メニューで確かめてセッションを殺す";
+        }
+        # Hyper+K (Karabiner が左 Control を ctrl+alt+shift+cmd にする)。
+        # ctrl と cmd が乗っていれば Option の文字合成は起きず k のまま届く
+        {
+          key = "ctrl+alt+shift+super+k";
+          action = menu "kill";
+          desc = "メニューで確かめてセッションを殺す";
+        }
+        {
+          key = "ctrl+shift+h";
+          action = {
+            kind = "pipe";
+            source = "scrollback";
+            ansi = true;
+          };
+          desc = "スクロールバックをページャで開く";
+        }
+        # URL を開く。felis は URL を自分で探さないので、
+        # 見えている範囲を urlscan に渡して選ばせる
+        {
+          key = "ctrl+shift+e";
+          action = {
+            kind = "pipe";
+            source = "visible";
+            target.command = [
+              "${pkgs.urlscan}/bin/urlscan"
+              "--compact"
+              "--dedupe"
+              "--single"
+            ];
+          };
+          desc = "見えている URL を選んで開く";
+        }
+        {
+          key = "ctrl+shift+backspace";
+          action = {
+            kind = "font_size";
+            step = "reset";
+          };
+          desc = "文字の大きさを戻す";
+        }
+        {
+          key = "ctrl+shift+f5";
+          action.kind = "reload";
+          desc = "設定を読み直す";
+        }
+        {
+          key = "ctrl+shift+f11";
+          action.kind = "toggle_fullscreen";
+          desc = "全画面を切り替える";
+        }
+      ];
     in
     {
       imports = [ inputs.felis.homeManagerModules.felis ];
@@ -119,67 +225,20 @@ in
           # タイトルバーを出さない
           window.decorations = false;
 
-          # felis に split も tab もない。タブに当たるのはセッションで、
-          # kitty でタブ操作だった chord をセッション操作に当てる。
-          # 窓は自分のグループのセッションだけを行き来するので、daemon の全セッションを巡る
-          # felis の new_session / switch_session ではなく felis-group を呼ぶ。
-          # AIDEV-NOTE: kitty の新しい窓 ctrl+shift+enter (同じグループを新しい窓で開く) は外した。
-          # 1 つのグループを 2 枚の窓で開くと窓とグループの対応が分からなくなる。新しい窓は Hyper+Q で新しいグループにする
-          # split の ctrl+shift+\ と ctrl+shift+- は当てる先がないので、
-          # ctrl+shift+- は felis 既定の文字縮小のまま
-          keymap = {
-            "ctrl+shift+t" = group "new-session";
-            "ctrl+shift+right" = group "next";
-            "ctrl+shift+left" = group "previous";
-            # グループのセッションを which-key 風のメニューで選ぶ
-            "ctrl+shift+space" = menu "pick";
-            # この窓のセッションを別のグループか新しいグループに入れる。Spotlight やコマンド付きで
-            # 開いたタグなしのセッションをグループに迎えるため
-            "ctrl+shift+g" = menu "join";
-            # メニューで確かめてから殺し、窓はグループの次のセッションへ移すか、最後の 1 つなら閉じる。
-            # 窓を閉じるだけならセッションは残る。
-            # AIDEV-NOTE: felis の kill_session は使わない。セッションを先に消すので、シェルの終了フックが
-            # 動く頃には窓が別グループのセッションへ移っている
-            "ctrl+shift+w" = menu "kill";
-            # AIDEV-NOTE: kitty の close_tab にあった ctrl+shift+q は当てない。Hyper+Q / $mod+Q が
-            # felis を開くキーなので、q で消えると紛らわしい
-            "ctrl+shift+k" = menu "kill";
-            # Hyper+K (Karabiner が左 Control を ctrl+alt+shift+cmd にする)。
-            # ctrl と cmd が乗っていれば Option の文字合成は起きず k のまま届く
-            "ctrl+alt+shift+super+k" = menu "kill";
-            "ctrl+shift+h" = {
-              kind = "pipe";
-              source = "scrollback";
-              ansi = true;
-            };
-            # URL を開く。felis は URL を自分で探さないので、
-            # 見えている範囲を urlscan に渡して選ばせる
-            "ctrl+shift+e" = {
-              kind = "pipe";
-              source = "visible";
-              target.command = [
-                "${pkgs.urlscan}/bin/urlscan"
-                "--compact"
-                "--dedupe"
-                "--single"
-              ];
-            };
-            "ctrl+shift+backspace" = {
-              kind = "font_size";
-              step = "reset";
-            };
-            "ctrl+shift+f5" = {
-              kind = "reload";
-            };
-            "ctrl+shift+f11" = {
-              kind = "toggle_fullscreen";
-            };
-          };
+          keymap = lib.listToAttrs (map (c: lib.nameValuePair c.key c.action) chords);
         };
 
         # 窓を閉じて裏に回したセッションの OSC 9 / 99 / 777 を通知に流す (Linux は mako、macOS は通知センター)
         notifications.enable = true;
       };
+
+      # fish の pal (Ctrl+P) に chord の一覧を載せる。Hyper は Karabiner が左 Control から作る修飾の束
+      my.shell.shortcuts = map (c: {
+        app = "felis";
+        key = lib.replaceStrings [ "ctrl+alt+shift+super+" ] [ "hyper+" ] c.key;
+        command = if c.action.kind == "run" then lib.last c.action.command else c.action.kind;
+        inherit (c) desc;
+      }) chords;
 
       # セッションのシェルが終わる時 (exit / Ctrl-D)、窓をグループの次のセッションへ移し、
       # グループ最後のセッションなら窓を閉じる。felis 自身は終わったセッションの窓をグループを知らずに
@@ -349,6 +408,23 @@ in
       home-manager.sharedModules = [
         hm.felis
         { programs.felis.package = felis; }
+        # 下の skhd のキーも pal に載せる
+        {
+          my.shell.shortcuts = [
+            {
+              app = "felis";
+              key = "hyper+q";
+              command = "new-group";
+              desc = "新しいグループの窓を開く";
+            }
+            {
+              app = "felis";
+              key = "cmd+shift+space";
+              command = "felis-menu all";
+              desc = "窓のないグループを開く / セッションの窓を外す・殺す";
+            }
+          ];
+        }
       ];
 
       # Hyper+Q は Hyprland の $mod+Q に当たり、新しいグループの窓を開く。
