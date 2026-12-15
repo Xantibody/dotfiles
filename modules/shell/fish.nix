@@ -29,7 +29,12 @@ in
         lib.filter (p: (p.meta.description or "") != "") config.home.packages
       );
 
-      rows = abbrRows ++ toolRows;
+      # 他のアプリのショートカット。fish からは押せないので、種別列にアプリ名を出して一覧に載せるだけ
+      shortcutRows = map (
+        s: ''"${s.app}:::${s.key}:::${s.command}:::${escape s.desc}"''
+      ) config.my.shell.shortcuts;
+
+      rows = abbrRows ++ toolRows ++ shortcutRows;
     in
     {
       options.my.shell.abbr = lib.mkOption {
@@ -49,6 +54,34 @@ in
         );
         default = { };
         description = "fish の abbr。定義した機能のファイルから足す";
+      };
+
+      options.my.shell.shortcuts = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              app = lib.mkOption {
+                type = lib.types.str;
+                description = "ショートカットを受けるアプリ。pal の種別列に出る";
+              };
+              key = lib.mkOption {
+                type = lib.types.str;
+                description = "押すキー";
+              };
+              command = lib.mkOption {
+                type = lib.types.str;
+                default = "";
+                description = "キーが呼ぶもの";
+              };
+              desc = lib.mkOption {
+                type = lib.types.str;
+                description = "pal パレットに出す説明";
+              };
+            };
+          }
+        );
+        default = [ ];
+        description = "fish の外のショートカット。pal に一覧として載せる。定義した機能のファイルから足す";
       };
 
       config = {
@@ -113,16 +146,26 @@ in
                     set -a rows (string join ':::' key $f[2] $f[3] $desc)
                 end
 
+                # 種別とキーの列幅は一番長いものに合わせる。felis の ctrl+shift+backspace のような
+                # 長いキーに固定幅を合わせると、短い fish のキーの行が間延びする
+                set -l kind_width 0
+                set -l key_width 0
+                for row in $rows
+                    set -l f (string split ':::' -- $row)
+                    set kind_width (math max $kind_width, (string length -- $f[1]))
+                    set key_width (math max $key_width, (string length -- $f[2]))
+                end
+
                 # 表示列のうしろにタブで種別とコマンドを隠す。fzf は選んだ行をそのまま返すので、
                 # --with-nth で見せる列を絞っても隠した側は取り出せる
                 set -l picked (
                     for row in $rows
                         set -l f (string split ':::' -- $row)
-                        printf '%-4s  %-12s  %-22s  %s\t%s\t%s\n' \
+                        printf '%-'$kind_width's  %-'$key_width's  %-22s  %s\t%s\t%s\n' \
                             $f[1] $f[2] $f[3] $f[4] $f[1] $f[3]
                     end | sort | fzf --delimiter \t --with-nth 1 \
                         --query "$query" \
-                        --header 'Enter: キーは実行 / abbr と tool はプロンプトへ'
+                        --header 'Enter: キーは実行 / abbr と tool はプロンプトへ / ほかのアプリのキーは見るだけ'
                 )
 
                 if test -z "$picked"
@@ -136,10 +179,13 @@ in
                         commandline -f repaint
                         # 引数を取らない widget なのでそのまま呼ぶ
                         $field[3]
-                    case '*'
+                    case abbr tool
                         # abbr は引数を前提にしているものが多く、tool はパッケージ名とコマンド名が
                         # 食い違うことがある (ripgrep -> rg)。どちらも実行せず打ちかけの状態にする
                         commandline -r $field[3]
+                        commandline -f repaint
+                    case '*'
+                        # my.shell.shortcuts の行。そのアプリでしか押せないので何もしない
                         commandline -f repaint
                 end
               '';
