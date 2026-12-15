@@ -18,6 +18,10 @@ in
       pkgs,
       ...
     }:
+    let
+      inherit (pkgs.stdenv.hostPlatform) isDarwin;
+      app = "${config.programs.felis.package}/Applications/felis.app";
+    in
     {
       imports = [ inputs.felis.homeManagerModules.felis ];
 
@@ -134,10 +138,6 @@ in
       };
 
       home.packages =
-        let
-          inherit (pkgs.stdenv.hostPlatform) isDarwin;
-          app = "${config.programs.felis.package}/Applications/felis.app";
-        in
         # waybar の custom/felis が呼ぶ。セッションを前面のプロセス名で並べ、窓の付いていない
         # ものは薄くする。tooltip には id とタイトルを出す。waybar が前提なので Linux だけに置く。
         # AIDEV-NOTE: フォーカス中の窓のセッションは出さない。attachment に窓の pid が無く、
