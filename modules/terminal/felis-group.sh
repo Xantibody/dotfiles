@@ -140,6 +140,45 @@ join() {
 	felis sessions tag "$origin" "$group" "${leave[@]}"
 }
 
+# Before the origin ends: moves the windows on session $1 to the origin's next
+# session in its group, or closes them with the group's last session. felis
+# would otherwise move them to a neighbour of any group.
+move_on() {
+	local target
+	target=$(roster 'neighbour(1)')
+	if [ -n "$target" ]; then
+		felis sessions switch --from "$1" "$target"
+	else
+		felis sessions evict "$1"
+	fi
+}
+
+# Runs from the exit hook of a felis session's shell, while the shell is still
+# alive and its window still on it
+leave() {
+	origin=${FELIS_SESSION_ID:?is not set: run felis-group leave from the shell of a felis session}
+	# The session leaving is the origin here, not a picker to leave off the roster
+	unset FELIS_SESSION_ID
+	local shown
+	shown=$(roster 'origin | select(.attachments | length > 0) | .id')
+	[ -n "$shown" ] || exit 0
+	move_on "$origin"
+}
+
+# Runs in the transient over the window like pick, in place of felis's
+# kill_session, which ends the session before its shell's exit hook could move
+# the window: asks with a menu of the origin's line, then moves the window off
+# the transient and kills the origin.
+kill_origin() {
+	read_origin
+	local transient=${FELIS_SESSION_ID:?is not set: run felis-group kill from a felis keymap binding}
+	local choice
+	choice=$(roster 'origin | "\(.id)\t\(summary(command | length))"' | menu --prompt "kill> ")
+	[ -n "$choice" ] || exit 0
+	move_on "$transient"
+	felis sessions kill "$origin"
+}
+
 # Starts a session of the group tag $1 (untagged when empty) in the directory $2
 # and prints its id. The created tag orders the group's ring.
 spawn() {
@@ -205,8 +244,10 @@ new-group) new_group ;;
 list) list "${2:-}" ;;
 pick) pick ;;
 join) join ;;
+leave) leave ;;
+kill) kill_origin ;;
 *)
-	echo "usage: felis-group next|previous|new-session|new-group|pick|join|list" >&2
+	echo "usage: felis-group next|previous|new-session|new-group|pick|join|kill|leave|list" >&2
 	exit 2
 	;;
 esac

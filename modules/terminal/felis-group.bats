@@ -375,3 +375,80 @@ FZF
   [ "$status" -eq 0 ]
   [ "$(cat "$BATS_TEST_TMPDIR/fzf-input-1")" = $'@new\t… new group' ]
 }
+
+@test "leave closes the window of its group's last session" {
+  {
+    session a group:fox created:1 | with '{attachments: [{}]}'
+    session x group:owl created:1
+  } | roster
+
+  FELIS_SESSION_ID=a felis_group leave
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = "felis sessions evict a" ]
+}
+
+@test "leave moves the window on to its group's next session" {
+  {
+    session b group:fox created:2
+    session x group:owl created:3
+    session a group:fox created:1 | with '{attachments: [{}]}'
+  } | roster
+
+  FELIS_SESSION_ID=a felis_group leave
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = "felis sessions switch --from a b" ]
+}
+
+@test "leave does nothing for a session no window shows" {
+  {
+    session a group:fox created:1
+    session b group:fox created:2
+  } | roster
+
+  FELIS_SESSION_ID=a felis_group leave
+
+  [ "$status" -eq 0 ]
+  [ ! -s "$calls" ]
+}
+
+@test "kill asks first, moves the window on to its group's next session, then kills the session" {
+  {
+    session a group:fox created:1 | with '{foreground: "fish", cwd: "file://host/src/a", title: "shell"}'
+    session b group:fox created:2
+  } | roster
+  choose $'a\t'
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group kill
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$BATS_TEST_TMPDIR/fzf-input-1")" = $'a\t○ fish  a  shell' ]
+  [ "$(cat "$calls")" = $'felis sessions switch --from t b\nfelis sessions kill a' ]
+}
+
+@test "kill closes the window when it kills its group's last session" {
+  {
+    session a group:fox created:1
+    session x group:owl created:1
+  } | roster
+  choose $'a\t'
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group kill
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = $'felis sessions evict t\nfelis sessions kill a' ]
+}
+
+@test "kill leaves the session alone when the menu is closed" {
+  {
+    session a group:fox created:1
+    session b group:fox created:2
+  } | roster
+  choose
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group kill
+
+  [ "$status" -eq 0 ]
+  [ ! -s "$calls" ]
+}

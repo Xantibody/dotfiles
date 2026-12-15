@@ -56,6 +56,14 @@ in
           verb
         ];
       };
+      # felis-group の fzf のメニューを窓の上の一時セッションに描く chord。こちらは background にしない
+      menu = verb: {
+        kind = "run";
+        command = [
+          (lib.getExe felis-group)
+          verb
+        ];
+      };
     in
     {
       imports = [ inputs.felis.homeManagerModules.felis ];
@@ -123,40 +131,22 @@ in
             "ctrl+shift+t" = group "new-session";
             "ctrl+shift+right" = group "next";
             "ctrl+shift+left" = group "previous";
-            # グループのセッションを which-key 風のメニューで選ぶ。fzf を窓の上の一時セッションに
-            # 描くので background にしない
-            "ctrl+shift+space" = {
-              kind = "run";
-              command = [
-                (lib.getExe felis-group)
-                "pick"
-              ];
-            };
+            # グループのセッションを which-key 風のメニューで選ぶ
+            "ctrl+shift+space" = menu "pick";
             # この窓のセッションを別のグループか新しいグループに入れる。Spotlight やコマンド付きで
-            # 開いたタグなしのセッションをグループに迎えるため。メニューは pick と同じく窓の上に描く
-            "ctrl+shift+g" = {
-              kind = "run";
-              command = [
-                (lib.getExe felis-group)
-                "join"
-              ];
-            };
-            # 確認バーを挟んでから殺す。窓を閉じるだけならセッションは残る
-            # AIDEV-NOTE: グループ最後のセッションが終わった窓は felis の既定どおり別グループへ移って残す。
-            # 窓が閉じるのは窓を閉じた時だけにしたいので、kill や exit を evict で包んで窓ごと閉じる案は採らない
-            "ctrl+shift+w" = {
-              kind = "kill_session";
-            };
+            # 開いたタグなしのセッションをグループに迎えるため
+            "ctrl+shift+g" = menu "join";
+            # メニューで確かめてから殺し、窓はグループの次のセッションへ移すか、最後の 1 つなら閉じる。
+            # 窓を閉じるだけならセッションは残る。
+            # AIDEV-NOTE: felis の kill_session は使わない。セッションを先に消すので、シェルの終了フックが
+            # 動く頃には窓が別グループのセッションへ移っている
+            "ctrl+shift+w" = menu "kill";
             # AIDEV-NOTE: kitty の close_tab にあった ctrl+shift+q は当てない。Hyper+Q / $mod+Q が
             # felis を開くキーなので、q で消えると紛らわしい
-            "ctrl+shift+k" = {
-              kind = "kill_session";
-            };
+            "ctrl+shift+k" = menu "kill";
             # Hyper+K (Karabiner が左 Control を ctrl+alt+shift+cmd にする)。
             # ctrl と cmd が乗っていれば Option の文字合成は起きず k のまま届く
-            "ctrl+alt+shift+super+k" = {
-              kind = "kill_session";
-            };
+            "ctrl+alt+shift+super+k" = menu "kill";
             "ctrl+shift+h" = {
               kind = "pipe";
               source = "scrollback";
@@ -190,6 +180,19 @@ in
         # 窓を閉じて裏に回したセッションの OSC 9 / 99 / 777 を通知に流す (Linux は mako、macOS は通知センター)
         notifications.enable = true;
       };
+
+      # セッションのシェルが終わる時 (exit / Ctrl-D)、窓をグループの次のセッションへ移し、
+      # グループ最後のセッションなら窓を閉じる。felis 自身は終わったセッションの窓をグループを知らずに
+      # 別のセッションへ移すので、シェルが終わる前に動かす。
+      # AIDEV-NOTE: 付けるのはログインシェルだけ。印の環境変数で最初のシェルを見分ける案は、
+      # sessions spawn が呼んだ側の環境を引き継ぐので別セッションに漏れる。exec fish で置き換えると外れる
+      programs.fish.interactiveShellInit = ''
+        if set -q FELIS_SESSION_ID; and status is-login
+            function __felis_group_leave --on-event fish_exit
+                ${lib.getExe felis-group} leave
+            end
+        end
+      '';
 
       home.packages =
         # waybar の custom/felis が呼ぶ。セッションを前面のプロセス名で並べ、窓の付いていない
