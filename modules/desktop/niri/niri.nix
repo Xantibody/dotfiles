@@ -10,7 +10,7 @@ in
     {
       xdg.configFile."niri/config.kdl".source = pkgs.runCommand "niri-config.kdl" { } ''
         substitute ${pkgs.niri.src}/resources/default-config.kdl $out \
-          --replace-fail '"alacritty"' '"felis"' \
+          --replace-fail '"alacritty"' '"felis-group" "new-group"' \
           --replace-fail 'Terminal: alacritty' 'Terminal: felis' \
           --replace-fail '{ spawn "fuzzel"; }' '{ spawn "rofi" "-show" "drun"; }' \
           --replace-fail 'Application: fuzzel' 'Application: rofi' \

@@ -36,7 +36,8 @@ in
         configType = "hyprlang";
         settings = {
           "$mod" = "SUPER";
-          "$terminal" = "felis";
+          # 新しいグループの窓を開く (modules/terminal/felis.nix の felis-group)
+          "$terminal" = "felis-group new-group";
           "$fileManager" = "dolphin";
           "$menu" = "rofi -modi drun,run -show drun";
           bind = [

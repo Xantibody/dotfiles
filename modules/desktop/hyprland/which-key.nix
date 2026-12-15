@@ -35,7 +35,8 @@ in
                 {
                   key = "t";
                   desc = "Terminal (felis)";
-                  cmd = "felis";
+                  # 新しいグループの窓を開く (modules/terminal/felis.nix の felis-group)
+                  cmd = "felis-group new-group";
                 }
                 {
                   key = "b";
