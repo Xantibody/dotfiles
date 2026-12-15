@@ -115,12 +115,12 @@ in
           # kitty でタブ操作だった chord をセッション操作に当てる。
           # 窓は自分のグループのセッションだけを行き来するので、daemon の全セッションを巡る
           # felis の new_session / switch_session ではなく felis-group を呼ぶ。
-          # ctrl+shift+enter は kitty の新しい窓に倣い、同じグループのセッションを新しい窓で開く。
+          # AIDEV-NOTE: kitty の新しい窓 ctrl+shift+enter (同じグループを新しい窓で開く) は外した。
+          # 1 つのグループを 2 枚の窓で開くと窓とグループの対応が分からなくなる。新しい窓は Hyper+Q で新しいグループにする
           # split の ctrl+shift+\ と ctrl+shift+- は当てる先がないので、
           # ctrl+shift+- は felis 既定の文字縮小のまま
           keymap = {
             "ctrl+shift+t" = group "new-session";
-            "ctrl+shift+enter" = group "new-window";
             "ctrl+shift+right" = group "next";
             "ctrl+shift+left" = group "previous";
             # グループのセッションを which-key 風のメニューで選ぶ。fzf を窓の上の一時セッションに

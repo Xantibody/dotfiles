@@ -145,30 +145,10 @@ felis_group() {
   [[ "$(sed -n 1p "$calls")" =~ ^"felis sessions spawn --format json --cwd $BATS_TEST_TMPDIR --tag created:"[0-9]+" -- /test/fish -l"$ ]]
 }
 
-@test "new-window starts a session of the origin's group and opens a window on it" {
-  session a group:fox created:1 | roster
-
-  FELIS_ORIGIN_SESSION_ID=a felis_group new-window
-
-  [ "$status" -eq 0 ]
-  [[ "$(sed -n 1p "$calls")" =~ ^"felis sessions spawn --format json --cwd $BATS_TEST_TMPDIR --tag group:fox --tag created:"[0-9]+" -- /test/fish -l"$ ]]
-  [ "$(sed -n 2p "$calls")" = "felis attach new" ]
-}
-
-@test "new-window opens the window through the app bundle when one is named" {
-  session a group:fox created:1 | roster
-  printf '#!%s\necho "open $*" >>"%s"\n' "$BASH" "$calls" >"$bin/open"
-  chmod +x "$bin/open"
-
-  FELIS_ORIGIN_SESSION_ID=a FELIS_GROUP_APP=/test/felis.app felis_group new-window
-
-  [ "$(sed -n 2p "$calls")" = "open -na /test/felis.app --args attach new" ]
-}
-
-@test "new-window starts nothing when the roster cannot be read" {
+@test "new-session starts nothing when the roster cannot be read" {
   rm -f "$roster"
 
-  FELIS_ORIGIN_SESSION_ID=a felis_group new-window
+  FELIS_ORIGIN_SESSION_ID=a felis_group new-session
 
   [ "$status" -ne 0 ]
   [ ! -s "$calls" ]
@@ -197,6 +177,17 @@ PETNAME
   [[ "$(sed -n 1p "$calls")" =~ ^"felis sessions spawn --format json --cwd $HOME --tag group:free-robin --tag created:"[0-9]+" -- /test/fish -l"$ ]]
   [ "$(sed -n 2p "$calls")" = "felis attach new" ]
   [ "$(sed -n 1p "$BATS_TEST_TMPDIR/petname-calls")" = "petname --lists small --words 2 --letters 5" ]
+}
+
+@test "new-group opens the window through the app bundle when one is named" {
+  session a group:fun-wolf created:1 | roster
+  echo free-robin | names
+  printf '#!%s\necho "open $*" >>"%s"\n' "$BASH" "$calls" >"$bin/open"
+  chmod +x "$bin/open"
+
+  FELIS_GROUP_APP=/test/felis.app felis_group new-group
+
+  [ "$(sed -n 2p "$calls")" = "open -na /test/felis.app --args attach new" ]
 }
 
 # Sets fields on the session row on stdin: session a | with '{title: "x"}'

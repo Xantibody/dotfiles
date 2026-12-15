@@ -150,17 +150,12 @@ spawn() {
 		jq -r .id
 }
 
-# Starts a session in the origin's group and directory and prints its id
-spawn_beside_origin() {
-	local group
-	group=$(origin_group)
-	spawn "$group" "$PWD"
-}
-
+# Starts a session in the origin's group and directory and shows it in the window
 new_session() {
 	read_origin
-	local id
-	id=$(spawn_beside_origin)
+	local group id
+	group=$(origin_group)
+	id=$(spawn "$group" "$PWD")
 	felis sessions switch --from "$origin" "$id"
 }
 
@@ -171,13 +166,6 @@ open_window() {
 		exec open -na "$FELIS_GROUP_APP" --args attach "$1"
 	fi
 	exec felis attach "$1"
-}
-
-new_window() {
-	read_origin
-	local id
-	id=$(spawn_beside_origin)
-	open_window "$id"
 }
 
 # A group tag no session carries yet, named by petname (fun-wolf, free-robin)
@@ -213,13 +201,12 @@ case "${1:-}" in
 next) switch_to_neighbour 1 ;;
 previous) switch_to_neighbour -1 ;;
 new-session) new_session ;;
-new-window) new_window ;;
 new-group) new_group ;;
 list) list "${2:-}" ;;
 pick) pick ;;
 join) join ;;
 *)
-	echo "usage: felis-group next|previous|new-session|new-window|new-group|pick|join|list" >&2
+	echo "usage: felis-group next|previous|new-session|new-group|pick|join|list" >&2
 	exit 2
 	;;
 esac
