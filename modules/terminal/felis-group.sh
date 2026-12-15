@@ -22,9 +22,12 @@ read_origin() {
 #   ring           the live sessions of the origin's group, oldest first
 #   neighbour(n)   the id n places from the origin in its ring; nothing when the
 #                  origin is alone in its group
-#   line           a picker line: the id, a tab, then what a person tells the
-#                  session by (● shown in a window, ○ in none)
-#   grouped_line   the same with the group's name before it
+#   group_name     a row's group without its prefix, "-" when it has none
+#   this_group     the picker lines of the origin's ring: the id, a tab, then
+#                  what a person tells the session by (● shown in a window, ○ in
+#                  none), commands padded to the longest
+#   every_group    the picker lines of every live session, its group's name
+#                  first, names and commands padded to the longest
 roster() {
 	felis sessions list --format json |
 		jq -r --arg origin "${origin:-}" --arg picker "${FELIS_SESSION_ID:-}" --arg home "$HOME" '
@@ -37,12 +40,14 @@ roster() {
       | if length < 2 then empty else .[($i + $step) % length] end;
     def dir: ([(.cwd // "" | sub("^file://[^/]*"; "")), .spawn_cwd // ""] | map(select(. != ""))[0] // "") as $path
       | if $path == $home then "~" else ($path | split("/") | last // "") end;
-    def summary: "\(if (.attachments | length) == 0 then "○" else "●" end) \(.foreground // "?")  \(dir)  \(.title // "")";
-    def line: "\(.id)\t\(summary)";
+    def pad($width): . + " " * ($width - length);
+    def widest(f): map(f | length) | max;
+    def command: .foreground // "?";
+    def summary($commands): "\(if (.attachments | length) == 0 then "○" else "●" end) \(command | pad($commands))  \(dir)  \(.title // "")";
     def group_name: group | ltrimstr("group:") | if . == "" then "-" else . end;
-    def grouped_line($width): "\(.id)\t\(group_name | . + " " * ($width - length))  \(summary)";
-    def every_group: [live] | (map(group_name | length) | max) as $width
-      | sort_by(group, created, .id)[] | grouped_line($width);
+    def this_group: ring | widest(command) as $commands | .[] | "\(.id)\t\(summary($commands))";
+    def every_group: [live] | widest(group_name) as $names | widest(command) as $commands
+      | sort_by(group, created, .id)[] | "\(.id)\t\(group_name | pad($names))  \(summary($commands))";
   '"$1"
 }
 
@@ -51,7 +56,7 @@ list() {
 	read_origin
 	case "${1:-}" in
 	--all) roster 'every_group' ;;
-	*) roster 'ring[] | line' ;;
+	*) roster 'this_group' ;;
 	esac
 }
 

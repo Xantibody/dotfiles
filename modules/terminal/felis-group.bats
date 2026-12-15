@@ -204,26 +204,26 @@ with() {
   jq -c ". + $1"
 }
 
-@test "list shows the origin's group by creation order, one line per session after its id and a tab" {
+@test "list shows the origin's group by creation order, one line per session after its id and a tab, commands padded to the longest shown" {
   {
-    session b group:fox created:2 | with '{foreground: "nvim", cwd: "file://host/src/dotfiles", title: "edit", attachments: [{}]}'
-    session x group:owl created:1 | with '{foreground: "htop", cwd: "file://host/src/x", title: "top"}'
+    session b group:fox created:2 | with '{foreground: "claude", cwd: "file://host/src/dotfiles", title: "edit", attachments: [{}]}'
+    session x group:owl created:1 | with '{foreground: "lazygit", cwd: "file://host/src/x", title: "top"}'
     session a group:fox created:1 | with "{foreground: \"fish\", cwd: \"file://host$HOME\", title: \"shell\"}"
   } | roster
 
   FELIS_ORIGIN_SESSION_ID=a felis_group list
 
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = $'a\t○ fish  ~  shell' ]
-  [ "${lines[1]}" = $'b\t● nvim  dotfiles  edit' ]
+  [ "${lines[0]}" = $'a\t○ fish    ~  shell' ]
+  [ "${lines[1]}" = $'b\t● claude  dotfiles  edit' ]
   [ "${#lines[@]}" -eq 2 ]
 }
 
-@test "list --all shows every group's sessions under its group name, padded to the longest, leaving out the picker's own session" {
+@test "list --all shows every group's sessions under its group name, names and commands padded to the longest shown, leaving out the picker's own session" {
   {
-    session c group:robin created:1 | with '{foreground: "htop", cwd: "file://host/src/c", title: "top"}'
+    session c group:robin created:1 | with '{foreground: "lazygit", cwd: "file://host/src/c", title: "top"}'
     session b group:fox created:2 | with '{foreground: "nvim", cwd: "file://host/src/b", title: "edit"}'
-    session t | with '{foreground: "fzf", cwd: "file://host/src/t", title: "picker"}'
+    session t | with '{foreground: "felis-group", cwd: "file://host/src/t", title: "picker"}'
     session u | with '{foreground: "fish", cwd: "file://host/src/u", title: "loose"}'
     session a group:fox created:1 | with '{foreground: "fish", cwd: "file://host/src/a", title: "shell"}'
   } | roster
@@ -231,10 +231,10 @@ with() {
   FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group list --all
 
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = $'u\t-      ○ fish  u  loose' ]
-  [ "${lines[1]}" = $'a\tfox    ○ fish  a  shell' ]
-  [ "${lines[2]}" = $'b\tfox    ○ nvim  b  edit' ]
-  [ "${lines[3]}" = $'c\trobin  ○ htop  c  top' ]
+  [ "${lines[0]}" = $'u\t-      ○ fish     u  loose' ]
+  [ "${lines[1]}" = $'a\tfox    ○ fish     a  shell' ]
+  [ "${lines[2]}" = $'b\tfox    ○ nvim     b  edit' ]
+  [ "${lines[3]}" = $'c\trobin  ○ lazygit  c  top' ]
   [ "${#lines[@]}" -eq 4 ]
 }
 
