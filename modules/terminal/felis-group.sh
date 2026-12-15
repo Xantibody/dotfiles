@@ -1,0 +1,181 @@
+# shellcheck shell=bash
+# felis-group: keeps a felis window among the sessions of one group.
+# A group is the session tag `group:<name>`; a session with no such tag belongs
+# to the group of untagged sessions. The window's group is the group of the
+# session it shows, so the keymap chords that call this act on
+# $FELIS_ORIGIN_SESSION_ID, the session the chord was pressed in.
+
+# A failed roster read inside $(...) must stop the run, not start an untagged session
+shopt -s inherit_errexit
+
+# The commands a felis keymap binding runs read their session from here
+read_origin() {
+	origin=${FELIS_ORIGIN_SESSION_ID:?is not set: run felis-group from a felis keymap binding}
+}
+
+# Runs the jq filter $1 over the roster `felis sessions list --format json`
+# prints, with these definitions:
+#   group          a row's group tag, "" when it has none
+#   created        a row's created tag, 0 when it has none
+#   origin         the origin's row
+#   live           every session but an exited one and the picker's own
+#   ring           the live sessions of the origin's group, oldest first
+#   neighbour(n)   the id n places from the origin in its ring; nothing when the
+#                  origin is alone in its group
+#   line           a picker line: the id, a tab, then what a person tells the
+#                  session by (● shown in a window, ○ in none)
+#   grouped_line   the same with the group's name before it
+roster() {
+	felis sessions list --format json |
+		jq -r --arg origin "${origin:-}" --arg picker "${FELIS_SESSION_ID:-}" --arg home "$HOME" '
+    def group: [.tags[] | select(startswith("group:"))][0] // "";
+    def created: [.tags[] | select(startswith("created:")) | ltrimstr("created:") | tonumber][0] // 0;
+    def origin: .sessions[] | select(.id == $origin);
+    def live: .sessions[] | select(.exited != true and .id != $picker);
+    def ring: (origin | group) as $group | [live | select(group == $group)] | sort_by(created, .id);
+    def neighbour($step): ring | map(.id) | index($origin) as $i
+      | if length < 2 then empty else .[($i + $step) % length] end;
+    def dir: ([(.cwd // "" | sub("^file://[^/]*"; "")), .spawn_cwd // ""] | map(select(. != ""))[0] // "") as $path
+      | if $path == $home then "~" else ($path | split("/") | last // "") end;
+    def summary: "\(if (.attachments | length) == 0 then "○" else "●" end) \(.foreground // "?")  \(dir)  \(.title // "")";
+    def line: "\(.id)\t\(summary)";
+    def grouped_line: "\(.id)\t\(group | ltrimstr("group:") | if . == "" then "-" else . end)  \(summary)";
+  '"$1"
+}
+
+# The picker lines of the origin's group, or with --all of every group
+list() {
+	read_origin
+	case "${1:-}" in
+	--all) roster '[live] | sort_by(group, created, .id)[] | grouped_line' ;;
+	*) roster 'ring[] | line' ;;
+	esac
+}
+
+# The origin's group tag; nothing for an untagged origin
+origin_group() {
+	roster 'origin | group | select(. != "")'
+}
+
+# Runs in the transient session felis opens over the window for a `run` binding,
+# as a which-key style menu: every line gets a jump label, one key picks it, and
+# any other key closes the menu. The last line widens the list to every group
+# (and back). The preview is the session's screen. The switch moves the window
+# off the transient ($FELIS_SESSION_ID), which then ends with the picker.
+# AIDEV-NOTE: every group is a line, not a Tab binding: in jump mode fzf spends any non-label key on leaving jump mode, so a bound key took two presses
+pick() {
+	read_origin
+	local group view=group lines prompt choice status
+	group=$(origin_group)
+	group=${group#group:}
+	group=${group:--}
+	while :; do
+		if [ "$view" = all ]; then
+			lines="$(list --all)"$'\n@group\t… '"$group"
+			prompt="all> "
+		else
+			lines="$(list)"$'\n@all\t… every group'
+			prompt="$group> "
+		fi
+		status=0
+		choice=$(
+			fzf --delimiter '\t' --with-nth 2 --no-sort --layout reverse --prompt "$prompt" \
+				--preview 'felis sessions capture {1} --ansi 2>/dev/null' --preview-window 'right,60%' \
+				--bind 'load:jump,jump:accept,jump-cancel:abort' <<<"$lines"
+		) || status=$?
+		case $status in
+		0) ;;
+		# 1: nothing matched the query, 130: closed by a key that is no label
+		1 | 130) exit 0 ;;
+		*) exit "$status" ;;
+		esac
+		case ${choice%%$'\t'*} in
+		@all) view=all ;;
+		@group) view=group ;;
+		*) exec felis sessions switch "${choice%%$'\t'*}" ;;
+		esac
+	done
+}
+
+# Starts a session of the group tag $1 (untagged when empty) in the directory $2
+# and prints its id. The created tag orders the group's ring.
+spawn() {
+	local shell=${FELIS_GROUP_SHELL:?is not set: the shell felis-group starts sessions with}
+	local tags=()
+	[ -z "$1" ] || tags+=(--tag "$1")
+	felis sessions spawn --format json --cwd "$2" "${tags[@]}" --tag "created:${EPOCHREALTIME//[^0-9]/}" -- "$shell" -l |
+		jq -r .id
+}
+
+# Starts a session in the origin's group and directory and prints its id
+spawn_beside_origin() {
+	local group
+	group=$(origin_group)
+	spawn "$group" "$PWD"
+}
+
+new_session() {
+	read_origin
+	local id
+	id=$(spawn_beside_origin)
+	felis sessions switch --from "$origin" "$id"
+}
+
+# Opens a window on the session $1. FELIS_GROUP_APP names the macOS app bundle,
+# which is launched through LaunchServices as the Hyper+Q window always was.
+open_window() {
+	if [ -n "${FELIS_GROUP_APP:-}" ]; then
+		exec open -na "$FELIS_GROUP_APP" --args attach "$1"
+	fi
+	exec felis attach "$1"
+}
+
+new_window() {
+	read_origin
+	local id
+	id=$(spawn_beside_origin)
+	open_window "$id"
+}
+
+# A group tag no session carries yet, named by petname (fun-wolf, free-robin)
+fresh_group() {
+	local used group
+	used=$(roster '.sessions[] | group')
+	# AIDEV-NOTE: not `while <draw>; <taken>; do`: errexit is off in a loop's condition, so a failed petname would pass as the empty name
+	while :; do
+		group="group:$(petname --lists small --words 2 --letters 5)"
+		grep -qxF "$group" <<<"$used" || break
+	done
+	printf '%s' "$group"
+}
+
+# For the window-manager hotkeys, which know no session: a new group in a new window
+new_group() {
+	local group id
+	group=$(fresh_group)
+	id=$(spawn "$group" "$HOME")
+	open_window "$id"
+}
+
+# Moves the window to the session $1 places from the origin in its group's ring
+switch_to_neighbour() {
+	read_origin
+	local target
+	target=$(roster "neighbour($1)")
+	[ -n "$target" ] || exit 0
+	felis sessions switch --from "$origin" "$target"
+}
+
+case "${1:-}" in
+next) switch_to_neighbour 1 ;;
+previous) switch_to_neighbour -1 ;;
+new-session) new_session ;;
+new-window) new_window ;;
+new-group) new_group ;;
+list) list "${2:-}" ;;
+pick) pick ;;
+*)
+	echo "usage: felis-group next|previous|new-session|new-window|new-group|pick|list" >&2
+	exit 2
+	;;
+esac

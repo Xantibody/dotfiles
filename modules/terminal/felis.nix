@@ -21,6 +21,39 @@ in
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin;
       app = "${config.programs.felis.package}/Applications/felis.app";
+
+      # 窓を 1 つのグループ (tag group:<name>) のセッションの中に留める。中身は felis-group.sh
+      felis-group = pkgs.writeShellApplication {
+        name = "felis-group";
+        runtimeInputs = [
+          config.programs.felis.package
+          pkgs.jq
+          pkgs.fzf
+          pkgs.rust-petname
+        ];
+        runtimeEnv = {
+          # headless の spawn は felis の [shell] を読まず、macOS のログインシェルは zsh のままなので、
+          # felis-group が作るセッションには fish を明示する
+          # AIDEV-NOTE: chsh で fish に変えないのは会社の Mac が Kandji 管理だから。
+          # users.users.shell は knownUsers に入れないと効かず、入れると nix-darwin がユーザを管理しだす
+          FELIS_GROUP_SHELL = lib.getExe pkgs.fish;
+        }
+        # Hyper+Q と同じく LaunchServices 経由で .app として窓を開く
+        // lib.optionalAttrs isDarwin { FELIS_GROUP_APP = app; };
+        text = builtins.readFile ./felis-group.sh;
+      };
+
+      # felis の窓の中の chord から felis-group を呼ぶ。押した窓のセッションは
+      # FELIS_ORIGIN_SESSION_ID で渡る。background は一時セッションを開かずに裏で走らせる
+      # AIDEV-NOTE: store パスで呼ぶ。macOS の felis.app は LaunchServices の PATH で動き、home-manager の bin が載らない
+      group = verb: {
+        kind = "run";
+        background = true;
+        command = [
+          (lib.getExe felis-group)
+          verb
+        ];
+      };
     in
     {
       imports = [ inputs.felis.homeManagerModules.felis ];
@@ -72,22 +105,24 @@ in
 
           # felis に split も tab もない。タブに当たるのはセッションで、
           # kitty でタブ操作だった chord をセッション操作に当てる。
+          # 窓は自分のグループのセッションだけを行き来するので、daemon の全セッションを巡る
+          # felis の new_session / switch_session ではなく felis-group を呼ぶ。
+          # ctrl+shift+enter は kitty の新しい窓に倣い、同じグループのセッションを新しい窓で開く。
           # split の ctrl+shift+\ と ctrl+shift+- は当てる先がないので、
           # ctrl+shift+- は felis 既定の文字縮小のまま
           keymap = {
-            "ctrl+shift+t" = {
-              kind = "new_session";
-            };
-            "ctrl+shift+enter" = {
-              kind = "new_session";
-            };
-            "ctrl+shift+right" = {
-              kind = "switch_session";
-              to = "next";
-            };
-            "ctrl+shift+left" = {
-              kind = "switch_session";
-              to = "previous";
+            "ctrl+shift+t" = group "new-session";
+            "ctrl+shift+enter" = group "new-window";
+            "ctrl+shift+right" = group "next";
+            "ctrl+shift+left" = group "previous";
+            # グループのセッションを which-key 風のメニューで選ぶ。fzf を窓の上の一時セッションに
+            # 描くので background にしない
+            "ctrl+shift+space" = {
+              kind = "run";
+              command = [
+                (lib.getExe felis-group)
+                "pick"
+              ];
             };
             # 確認バーを挟んでから殺す。窓を閉じるだけならセッションは残る
             "ctrl+shift+w" = {
@@ -168,6 +203,9 @@ in
           }
         )
         ++ [
+          # Hyper+Q / $mod+Q / which-key の Terminal / niri の Mod+T / waybar の中クリックが
+          # `felis-group new-group` で新しいグループの窓を開く
+          felis-group
           # Linux は waybar の custom/felis のクリック、macOS は skhd の cmd+shift+space から開くメニュー。
           #   felis-menu attach: 選んだセッションに窓を 1 枚足す (付いている窓はそのまま残る)
           #   felis-menu manage: 選んだセッションの窓を全部外すか、セッションごと消す。続けて何個でも
@@ -248,6 +286,26 @@ in
         ];
     };
 
+  # felis-group.sh を偽の felis / fzf / petname に向けて回す (felis-group.bats)
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.felis-group =
+        pkgs.runCommand "felis-group"
+          {
+            nativeBuildInputs = [
+              pkgs.bats
+              pkgs.jq
+              pkgs.shellcheck
+            ];
+          }
+          ''
+            shellcheck -s bash ${./felis-group.sh}
+            FELIS_GROUP_SCRIPT=${./felis-group.sh} bats ${./felis-group.bats}
+            touch $out
+          '';
+    };
+
   flake.modules.nixos.felis = {
     nix.settings = cache;
 
@@ -258,11 +316,11 @@ in
     { config, pkgs, ... }:
     let
       # 素の ad-hoc 署名だと、アクセシビリティ等の許可が rebuild のたびに飛ぶ。
-      # hm の programs.felis と skhd の起動パスが同じ .app を指すよう、ここで一度だけ作る
+      # felis-group と felis-menu が開く .app はどちらも hm の programs.felis なので、ここで一度だけ作って渡す
       felis =
         (pkgs.callPackage inputs.nix-mac-app-identity { }).stabilizeApp
           inputs.felis.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      felis-menu = "${config.home-manager.users.${config.my.user.name}.home.path}/bin/felis-menu";
+      bin = "${config.home-manager.users.${config.my.user.name}.home.path}/bin";
     in
     {
       nix.settings = cache;
@@ -272,17 +330,14 @@ in
         { programs.felis.package = felis; }
       ];
 
-      # Hyprland の $mod+Q に当たる。OmniWM はアプリの起動をホットキーに持てないので skhd に任せる。
+      # Hyper+Q は Hyprland の $mod+Q に当たり、新しいグループの窓を開く。
+      # OmniWM はアプリの起動をホットキーに持てないので skhd に任せる。
       # cmd+q はどのアプリでも終了なので奪わない。
-      # felis は起動元の $SHELL を開く。macOS のログインシェルは zsh のままなので、
-      # fish を渡す
-      # AIDEV-NOTE: chsh で fish に変えないのは会社の Mac が Kandji 管理だから。
-      # users.users.shell は knownUsers に入れないと効かず、入れると nix-darwin がユーザを管理しだす
       # cmd+shift+space で felis のセッション一覧を出し、選んだセッションを attach / evict / kill する。
       # cmd+space は Spotlight に残す。奪うとアプリを名前で起動する手段が無くなる
       services.skhd.skhdConfig = ''
-        ctrl + alt + shift + cmd - q : /usr/bin/open -na ${felis}/Applications/felis.app --env SHELL=${pkgs.fish}/bin/fish
-        cmd + shift - space : ${felis-menu} all
+        ctrl + alt + shift + cmd - q : ${bin}/felis-group new-group
+        cmd + shift - space : ${bin}/felis-menu all
       '';
     };
 }
