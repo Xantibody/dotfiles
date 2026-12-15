@@ -219,9 +219,9 @@ with() {
   [ "${#lines[@]}" -eq 2 ]
 }
 
-@test "list --all shows every group's sessions under its group name, leaving out the picker's own session" {
+@test "list --all shows every group's sessions under its group name, padded to the longest, leaving out the picker's own session" {
   {
-    session c group:owl created:1 | with '{foreground: "htop", cwd: "file://host/src/c", title: "top"}'
+    session c group:robin created:1 | with '{foreground: "htop", cwd: "file://host/src/c", title: "top"}'
     session b group:fox created:2 | with '{foreground: "nvim", cwd: "file://host/src/b", title: "edit"}'
     session t | with '{foreground: "fzf", cwd: "file://host/src/t", title: "picker"}'
     session u | with '{foreground: "fish", cwd: "file://host/src/u", title: "loose"}'
@@ -231,10 +231,10 @@ with() {
   FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group list --all
 
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = $'u\t-  ○ fish  u  loose' ]
-  [ "${lines[1]}" = $'a\tfox  ○ fish  a  shell' ]
-  [ "${lines[2]}" = $'b\tfox  ○ nvim  b  edit' ]
-  [ "${lines[3]}" = $'c\towl  ○ htop  c  top' ]
+  [ "${lines[0]}" = $'u\t-      ○ fish  u  loose' ]
+  [ "${lines[1]}" = $'a\tfox    ○ fish  a  shell' ]
+  [ "${lines[2]}" = $'b\tfox    ○ nvim  b  edit' ]
+  [ "${lines[3]}" = $'c\trobin  ○ htop  c  top' ]
   [ "${#lines[@]}" -eq 4 ]
 }
 

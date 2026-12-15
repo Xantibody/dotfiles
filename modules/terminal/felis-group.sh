@@ -39,7 +39,10 @@ roster() {
       | if $path == $home then "~" else ($path | split("/") | last // "") end;
     def summary: "\(if (.attachments | length) == 0 then "○" else "●" end) \(.foreground // "?")  \(dir)  \(.title // "")";
     def line: "\(.id)\t\(summary)";
-    def grouped_line: "\(.id)\t\(group | ltrimstr("group:") | if . == "" then "-" else . end)  \(summary)";
+    def group_name: group | ltrimstr("group:") | if . == "" then "-" else . end;
+    def grouped_line($width): "\(.id)\t\(group_name | . + " " * ($width - length))  \(summary)";
+    def every_group: [live] | (map(group_name | length) | max) as $width
+      | sort_by(group, created, .id)[] | grouped_line($width);
   '"$1"
 }
 
@@ -47,7 +50,7 @@ roster() {
 list() {
 	read_origin
 	case "${1:-}" in
-	--all) roster '[live] | sort_by(group, created, .id)[] | grouped_line' ;;
+	--all) roster 'every_group' ;;
 	*) roster 'ring[] | line' ;;
 	esac
 }
