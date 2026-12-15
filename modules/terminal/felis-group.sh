@@ -65,15 +65,31 @@ origin_group() {
 	roster 'origin | group | select(. != "")'
 }
 
+# A which-key style menu over the lines on stdin, each an id, a tab and the text
+# shown: every line gets a jump label, one key picks it and prints its id, and
+# any other key closes the menu and prints nothing. Arguments go on to fzf.
+menu() {
+	local choice status=0
+	choice=$(
+		fzf --delimiter '\t' --with-nth 2 --no-sort --layout reverse \
+			--bind 'load:jump,jump:accept,jump-cancel:abort' "$@"
+	) || status=$?
+	case $status in
+	0) printf '%s' "${choice%%$'\t'*}" ;;
+	# 1: nothing matched the query, 130: closed by a key that is no label
+	1 | 130) ;;
+	*) return "$status" ;;
+	esac
+}
+
 # Runs in the transient session felis opens over the window for a `run` binding,
-# as a which-key style menu: every line gets a jump label, one key picks it, and
-# any other key closes the menu. The last line widens the list to every group
-# (and back). The preview is the session's screen. The switch moves the window
-# off the transient ($FELIS_SESSION_ID), which then ends with the picker.
+# as a menu of the group's sessions. The last line widens the list to every
+# group (and back). The preview is the session's screen. The switch moves the
+# window off the transient ($FELIS_SESSION_ID), which then ends with the picker.
 # AIDEV-NOTE: every group is a line, not a Tab binding: in jump mode fzf spends any non-label key on leaving jump mode, so a bound key took two presses
 pick() {
 	read_origin
-	local group view=group lines prompt choice status
+	local group view=group lines prompt choice
 	group=$(origin_group)
 	group=${group#group:}
 	group=${group:--}
@@ -85,22 +101,15 @@ pick() {
 			lines="$(list)"$'\n@all\t… every group'
 			prompt="$group> "
 		fi
-		status=0
 		choice=$(
-			fzf --delimiter '\t' --with-nth 2 --no-sort --layout reverse --prompt "$prompt" \
-				--preview 'felis sessions capture {1} --ansi 2>/dev/null' --preview-window 'right,60%' \
-				--bind 'load:jump,jump:accept,jump-cancel:abort' <<<"$lines"
-		) || status=$?
-		case $status in
-		0) ;;
-		# 1: nothing matched the query, 130: closed by a key that is no label
-		1 | 130) exit 0 ;;
-		*) exit "$status" ;;
-		esac
-		case ${choice%%$'\t'*} in
+			menu --prompt "$prompt" \
+				--preview 'felis sessions capture {1} --ansi 2>/dev/null' --preview-window 'right,60%' <<<"$lines"
+		)
+		case $choice in
+		"") exit 0 ;;
 		@all) view=all ;;
 		@group) view=group ;;
-		*) exec felis sessions switch "${choice%%$'\t'*}" ;;
+		*) exec felis sessions switch "$choice" ;;
 		esac
 	done
 }
