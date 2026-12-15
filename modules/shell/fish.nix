@@ -13,7 +13,6 @@ in
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -59,9 +58,11 @@ in
           enable = true;
           shellAbbrs = lib.mapAttrs (_: v: v.cmd) config.my.shell.abbr;
           functions = {
-            # 起動時の挨拶の代わりに、今年の残り日数 (今日を含まない) を立体文字で出す
+            # 起動時の挨拶の代わりに、今年の残り日数 (今日を含まない) と過ぎた分の棒を出す。
+            # 色は dayfox のパレットに無い鮮やかなラズベリーにして、ふだんの出力に紛れないようにする
+            # AIDEV-NOTE: figlet の立体文字 (larry3d) は細い斜め線ばかりで数字が読みにくく、やめた
             fish_greeting = {
-              description = "今年の残り日数を larry3d の figlet で出す";
+              description = "今年の残り日数を色付きの見出しと棒で出す";
               body = ''
                 set -l year (date +%Y)
                 set -l days 365
@@ -69,12 +70,28 @@ in
                     set days 366
                 end
                 # %j は 045 のように 0 埋めされるので、math に渡す前に先頭の 0 を落とす
-                set -l left (math $days - (string trim -l -c 0 -- (date +%j)))
-                set_color 6e33ce
-                # larry3d は下に伸びる字のために 2 行足すが、数字は使わないので空行を落とす
-                ${pkgs.figlet}/bin/figlet -f larry3d -w $COLUMNS -- $left | string match -rv '^\s*$'
+                set -l today (string trim -l -c 0 -- (date +%j))
+                set -l left (math $days - $today)
+                set -l unit days
+                test $left -eq 1; and set unit day
+
+                set -l accent d61f69
+                set -l width 40
+                set -l gone (math -s0 $width \* $today / $days)
+
+                # 反転で地の色の字を accent の帯に抜き、数字をバッジにする。U+F051F は Nerd Font の砂時計
+                set_color -o -r $accent
+                echo -n " "\U000F051F" $left "
                 set_color normal
-                echo "  days left in $year"
+                set_color -o $accent
+                echo " $unit left in $year"
+                # 1 月 1 日は過ぎた分が 0 本で、string repeat が何も返さない。" "(…) と繋ぐと
+                # 空白ごと消えるので、引数が無くても書式を出す printf で描く
+                set_color 837a72
+                printf ' %s' (string repeat -n $gone ━)
+                set_color $accent
+                printf '%s\n' (string repeat -n (math $width - $gone) ━)
+                set_color normal
               '';
             };
             # AIDEV-NOTE: commandline はコマンド実行中には効かないので、pal は Ctrl+P からしか使えない
