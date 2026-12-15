@@ -28,6 +28,9 @@ read_origin() {
 #                  none), commands padded to the longest
 #   every_group    the picker lines of every live session, its group's name
 #                  first, names and commands padded to the longest
+#   other_groups   the menu lines of the groups the origin is not in: the group
+#                  tag, a tab, then its name, padded to the longest, and the
+#                  directories of its sessions
 roster() {
 	felis sessions list --format json |
 		jq -r --arg origin "${origin:-}" --arg picker "${FELIS_SESSION_ID:-}" --arg home "$HOME" '
@@ -48,6 +51,9 @@ roster() {
     def this_group: ring | widest(command) as $commands | .[] | "\(.id)\t\(summary($commands))";
     def every_group: [live] | widest(group_name) as $names | widest(command) as $commands
       | sort_by(group, created, .id)[] | "\(.id)\t\(group_name | pad($names))  \(summary($commands))";
+    def other_groups: (origin | group) as $own | [live | select(group != "" and group != $own)]
+      | widest(group_name) as $names
+      | group_by(group)[] | "\(.[0] | group)\t\(.[0] | group_name | pad($names))  \(map(dir) | unique | join(" "))";
   '"$1"
 }
 
@@ -112,6 +118,26 @@ pick() {
 		*) exec felis sessions switch "$choice" ;;
 		esac
 	done
+}
+
+# Runs in the transient over the window like pick: puts the origin into the
+# group chosen from a menu of the other groups. The transient then ends and the
+# window returns to the origin.
+join() {
+	read_origin
+	local from lines group leave=()
+	from=$(origin_group)
+	lines=$(
+		roster 'other_groups'
+		printf '@new\t… new group'
+	)
+	group=$(menu --prompt "join> " <<<"$lines")
+	case $group in
+	"") exit 0 ;;
+	@new) group=$(fresh_group) ;;
+	esac
+	[ -z "$from" ] || leave=(--remove "$from")
+	felis sessions tag "$origin" "$group" "${leave[@]}"
 }
 
 # Starts a session of the group tag $1 (untagged when empty) in the directory $2
@@ -191,8 +217,9 @@ new-window) new_window ;;
 new-group) new_group ;;
 list) list "${2:-}" ;;
 pick) pick ;;
+join) join ;;
 *)
-	echo "usage: felis-group next|previous|new-session|new-window|new-group|pick|list" >&2
+	echo "usage: felis-group next|previous|new-session|new-window|new-group|pick|join|list" >&2
 	exit 2
 	;;
 esac

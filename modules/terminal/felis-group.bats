@@ -300,3 +300,87 @@ FZF
 
   [ "$output" = $'a\t○ sleep  blog  ' ]
 }
+
+@test "join puts an untagged session into the group chosen from the menu" {
+  {
+    session a
+    session x group:owl created:1
+  } | roster
+  choose $'group:owl\t'
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group join
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = "felis sessions tag a group:owl" ]
+}
+
+@test "join moves a session out of its group into the one chosen" {
+  {
+    session a group:fox created:1
+    session x group:owl created:1
+  } | roster
+  choose $'group:owl\t'
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group join
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$calls")" = "felis sessions tag a group:owl --remove group:fox" ]
+}
+
+@test "join puts the session into a group named afresh when the menu's last line is chosen" {
+  {
+    session a group:fox created:1
+    session x group:fun-wolf created:1
+  } | roster
+  names <<<$'fun-wolf\nfree-robin'
+  choose '@new'
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group join
+
+  [ "$status" -eq 0 ]
+  [ "$(tail -n1 "$BATS_TEST_TMPDIR/fzf-input-1")" = $'@new\t… new group' ]
+  [ "$(cat "$calls")" = "felis sessions tag a group:free-robin --remove group:fox" ]
+}
+
+@test "join offers each other group once by name, with its sessions' directories" {
+  {
+    session a group:fox created:1 | with '{cwd: "file://host/src/a"}'
+    session y group:robin created:2 | with '{cwd: "file://host/src/blog"}'
+    session t | with '{cwd: "file://host/src/t"}'
+    session x group:owl created:1 | with '{cwd: "file://host/src/x"}'
+    session u | with '{cwd: "file://host/src/u"}'
+    session z group:robin created:1 | with '{cwd: "file://host/src/api"}'
+  } | roster
+  choose
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group join
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$BATS_TEST_TMPDIR/fzf-input-1")" = $'group:owl\towl    x\ngroup:robin\trobin  api blog\n@new\t… new group' ]
+}
+
+@test "join leaves the session where it is when the menu is closed" {
+  {
+    session a group:fox created:1
+    session x group:owl created:1
+  } | roster
+  choose
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group join
+
+  [ "$status" -eq 0 ]
+  [ ! -s "$calls" ]
+}
+
+@test "join offers a new group alone when no other group has a session" {
+  {
+    session a group:fox created:1
+    session u
+  } | roster
+  choose
+
+  FELIS_ORIGIN_SESSION_ID=a FELIS_SESSION_ID=t felis_group join
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$BATS_TEST_TMPDIR/fzf-input-1")" = $'@new\t… new group' ]
+}
