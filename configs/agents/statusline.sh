@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Two rows: where the session is (directory, branch, PR), then which model
-# runs it and how much of each budget is spent.
+# Two rows: where the session is (project or directory, branch, PR), then
+# which model runs it and how much of each budget is spent.
 
 # One jq pass, one value per line, read back in the same order.
 {
@@ -84,7 +84,16 @@ rate_limit() {
 
 # --- Row 1: where -------------------------------------------------------
 
-where="󰉋 ${dir##*/}"
+# A worktree's own directory is named after its branch (<repo>@<branch>), so
+# inside git the name comes from the .git every worktree of the repo shares.
+common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+if [ -n "$common" ]; then
+	project=${common%/.git}
+	project=${project##*/}
+else
+	project=${dir##*/}
+fi
+where="󰉋 ${project}"
 
 branch=$(git -C "$dir" branch --show-current 2>/dev/null)
 if [ -z "$branch" ]; then

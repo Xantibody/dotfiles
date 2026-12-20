@@ -49,3 +49,18 @@ repo() {
 
   expect_where "$BATS_TEST_TMPDIR/app" "󰉋 app  $branch_glyph main"
 }
+
+@test "a worktree beside its repository shows the repository's name" {
+  repo "$BATS_TEST_TMPDIR/app"
+  mkdir "$BATS_TEST_TMPDIR/app@fix"
+  git -C "$BATS_TEST_TMPDIR/app" worktree add -q -b fix/login "$BATS_TEST_TMPDIR/app@fix/login"
+
+  expect_where "$BATS_TEST_TMPDIR/app@fix/login" "󰉋 app  $branch_glyph fix/login"
+}
+
+@test "a directory inside a repository shows the repository's name" {
+  repo "$BATS_TEST_TMPDIR/app"
+  mkdir -p "$BATS_TEST_TMPDIR/app/src/login"
+
+  expect_where "$BATS_TEST_TMPDIR/app/src/login" "󰉋 app  $branch_glyph main"
+}
