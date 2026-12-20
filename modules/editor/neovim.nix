@@ -9,6 +9,7 @@ let
       (final: _prev: {
         ichigyo-ls = inputs.ichigyo-ls.packages.${final.stdenv.hostPlatform.system}.default;
       })
+      (import ../../overlays/nightfox-nvim.nix)
     ];
     home-manager.sharedModules = [ hm.neovim ];
   };

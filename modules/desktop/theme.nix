@@ -28,6 +28,7 @@ in
     { config, pkgs, ... }:
     {
       imports = [ inputs.stylix.nixosModules.stylix ];
+      nixpkgs.overlays = [ (import ../../overlays/nightfox-nvim.nix) ];
 
       stylix = {
         enable = true;
