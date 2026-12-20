@@ -31,6 +31,27 @@ in
     ./_textlint.nix
   ];
 
+  # statusline.sh を手元で作った repo / worktree に向けて回す (statusline.bats)
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.statusline =
+        pkgs.runCommand "statusline"
+          {
+            nativeBuildInputs = [
+              pkgs.bats
+              pkgs.git
+              pkgs.jq
+              pkgs.shellcheck
+            ];
+          }
+          ''
+            shellcheck -s bash ${../../configs/agents/statusline.sh}
+            STATUSLINE_SCRIPT=${../../configs/agents/statusline.sh} bats ${../../configs/agents/statusline.bats}
+            touch $out
+          '';
+    };
+
   flake.modules.homeManager.claude =
     {
       config,
