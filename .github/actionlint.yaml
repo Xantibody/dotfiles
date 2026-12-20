@@ -1,0 +1,4 @@
+# HACK(https://github.com/rhysd/actionlint/issues/682): delete this file once actionlint knows the ubuntu-26.04 runner labels
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04-arm
