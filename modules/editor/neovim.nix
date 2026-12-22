@@ -19,10 +19,23 @@ in
   flake.modules.nixos.neovim = share;
 
   flake.modules.homeManager.neovim =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     let
       utils = inputs.nixCats.utils;
       sources = pkgs.callPackage ../../_sources/generated.nix { };
+
+      # HACK(https://github.com/BirdeeHub/nixCats-nvim/pull/417): nixCats は Linux で
+      # nvim.desktop を読むが、neovim 0.13 で org.neovim.nvim.desktop に改名された。
+      # 古い名前も置いた neovim を渡す。merge されたら settings.neovim-unwrapped ごと消す
+      neovimWithDesktopFile = pkgs.symlinkJoin {
+        inherit (pkgs.neovim-unwrapped) pname version meta;
+        paths = [ pkgs.neovim-unwrapped ];
+        postBuild = ''
+          cd $out/share/applications
+          [ -e nvim.desktop ] || ln -s org.neovim.nvim.desktop nvim.desktop
+        '';
+        passthru = { inherit (pkgs.neovim-unwrapped) lua; };
+      };
 
       # blink-cmp-dictionary が読む英単語リスト。以前は 4.7 MB の words.txt を
       # repo に置いて ~/.config/nvim/dictionary へ symlink していた。
@@ -272,6 +285,9 @@ in
                   "vim"
                   "vi"
                 ];
+              }
+              // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                neovim-unwrapped = neovimWithDesktopFile;
               };
 
               extra.dictionary_dir = "${dictionary}";
