@@ -1,4 +1,4 @@
-# ~/Repository/work 配下だけ git / gh を会社用の設定に切り替える。
+# ~/Repository/work 配下と、そこから切った worktree だけ git / gh を会社用の設定に切り替える。
 # 会社用アカウントの識別子を public リポジトリに平文で置かないため、
 # gitconfig の include 先は sops-nix が復号したファイルを指す。
 # gh は 1 つの config ディレクトリに 1 アカウントしか保持できないため、
@@ -16,6 +16,13 @@ in
     { config, ... }:
     let
       workRoot = "${config.home.homeDirectory}/Repository/work";
+      # rat worktree は home からのパスを保ったまま worktree をここに置く (tools/worktree/place.go)
+      workTrees = "${config.xdg.dataHome}/worktrees/Repository/work";
+      # git は worktree でも元の .git の場所で includeIf を引くが、direnv は今いる
+      # ディレクトリしか見ないので、両方に同じ .envrc を置く
+      envrc = ''
+        export GH_CONFIG_DIR=${config.xdg.configHome}/gh-work
+      '';
     in
     {
       sops = {
@@ -44,11 +51,13 @@ in
         "ssh://git@github.com/attmcojp-docs".root = workRoot;
       };
 
-      home.file."Repository/work/.envrc".text = ''
-        export GH_CONFIG_DIR=${config.xdg.configHome}/gh-work
-      '';
+      home.file."${workRoot}/.envrc".text = envrc;
+      home.file."${workTrees}/.envrc".text = envrc;
 
       # rebuild のたびに .envrc が再生成されても direnv allow を要求されないようにする。
-      programs.direnv.config.whitelist.prefix = [ workRoot ];
+      programs.direnv.config.whitelist.prefix = [
+        workRoot
+        workTrees
+      ];
     };
 }
