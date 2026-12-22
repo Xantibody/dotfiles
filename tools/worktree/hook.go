@@ -26,14 +26,14 @@ func readHook(stdin io.Reader) (hookInput, error) {
 
 // CreateHook returns `rat hook worktree-create`, Claude Code's
 // WorktreeCreate hook: claude -w, EnterWorktree and a subagent's
-// isolation: worktree get <base>@<name> from Add instead of
+// isolation: worktree get the worktree Add makes for name instead of
 // .claude/worktrees/<name>, and the path printed last is the worktree
 // Claude enters. claude -w "#<n>" arrives as the name pr-<n>, which Add
 // starts at pull request n's head.
 func CreateHook() *cobra.Command {
 	return &cobra.Command{
 		Use:   "worktree-create",
-		Short: "WorktreeCreate hook: make <base>@<name> as rat worktree add does and print its path",
+		Short: "WorktreeCreate hook: make the worktree for name as rat worktree add does and print its path",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			in, err := readHook(cmd.InOrStdin())

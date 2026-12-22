@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-// Prunable fetches and returns, sorted, the paths of the worktrees beside
+// Prunable fetches and returns, sorted, the paths of the worktrees of
 // the repository dir is in that have nothing to lose: unlocked, on a branch,
 // clean, and with no commit outside the remote's HEAD. Those are the merged
 // ones and the ones never worked in, such as the worktrees Claude Code makes

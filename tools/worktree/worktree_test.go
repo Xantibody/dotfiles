@@ -16,6 +16,7 @@ func fresh(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("XDG_DATA_HOME", "")
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(home, "gitconfig"))
 	for _, kv := range [][2]string{
@@ -62,13 +63,20 @@ func write(t *testing.T, name, content string) {
 	}
 }
 
+// placed is where the worktree for branch of the repository fresh made
+// belongs: under the data directory, at the repository's path from home.
+func placed(repo, branch string) string {
+	home, name := filepath.Split(repo)
+	return filepath.Join(home, ".local", "share", "worktrees", name, branch)
+}
+
 func TestAddCutsANewBranchFromTheRemoteHead(t *testing.T) {
 	repo := fresh(t)
 	path, err := Add(repo, "feat/x", "", &bytes.Buffer{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := repo + "@feat/x"; path != want {
+	if want := placed(repo, "feat/x"); path != want {
 		t.Errorf("path = %q, want %q", path, want)
 	}
 	if got := gitT(t, path, "branch", "--show-current"); got != "feat/x" {
@@ -366,10 +374,13 @@ func TestRemoveOfADetachedWorktreeNeedsForceAndKeepsBranches(t *testing.T) {
 	}
 }
 
-// A branch with a slash puts the worktree one directory down (repo@feat/x);
-// removing it does not leave the empty repo@feat behind.
-func TestRemoveLeavesNoEmptyDirectoryForASlashedBranch(t *testing.T) {
-	repo := fresh(t)
+// A worktree sits as deep as its repository and its branch's slashes make
+// it; removing it leaves none of those directories empty, and stops at the
+// one that holds every worktree.
+func TestRemoveLeavesNoEmptyDirectoryUnderTheRoot(t *testing.T) {
+	home := filepath.Dir(fresh(t))
+	repo := filepath.Join(home, "src", "nested")
+	gitT(t, home, "clone", "-q", filepath.Join(home, "remote.git"), repo)
 	if _, err := Add(repo, "feat/x", "", &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
@@ -380,10 +391,62 @@ func TestRemoveLeavesNoEmptyDirectoryForASlashedBranch(t *testing.T) {
 	if _, err := Remove(repo, "feat/x", false, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
-	if exists(repo + "@feat") {
-		t.Errorf("%s@feat is left behind", repo)
+	worktrees := filepath.Join(home, ".local", "share", "worktrees")
+	if left := filepath.Join(worktrees, "src", "nested", "feat"); exists(left) {
+		t.Errorf("%s is left behind", left)
 	}
 	if !exists(keep) {
 		t.Errorf("%s, a neighbour, was removed", keep)
+	}
+	if _, err := Remove(repo, "fix/y", false, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	if left := filepath.Join(worktrees, "src"); exists(left) {
+		t.Errorf("%s is left behind", left)
+	}
+	if !exists(worktrees) {
+		t.Errorf("%s, which holds every worktree, was removed", worktrees)
+	}
+}
+
+// Worktrees made before they had a directory of their own are still beside
+// their repository as <repo>@<branch>.
+func TestRemoveLeavesNoEmptyDirectoryBesideTheRepository(t *testing.T) {
+	repo := fresh(t)
+	gitT(t, repo, "worktree", "add", "-q", "--no-track", "-b", "feat/x", repo+"@feat/x", "origin/HEAD")
+	if _, err := Remove(repo, "feat/x", false, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	if exists(repo + "@feat") {
+		t.Errorf("%s@feat is left behind", repo)
+	}
+}
+
+func TestAddFollowsXDGDataHome(t *testing.T) {
+	repo := fresh(t)
+	data := filepath.Join(filepath.Dir(repo), "data")
+	t.Setenv("XDG_DATA_HOME", data)
+	path, err := Add(repo, "feat/x", "", &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(data, "worktrees", "repo", "feat", "x"); path != want {
+		t.Errorf("path = %q, want %q", path, want)
+	}
+}
+
+func TestAddPlacesARepositoryOutsideHomeByItsFullPath(t *testing.T) {
+	repo := fresh(t)
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	path, err := Add(repo, "feat/x", "", &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(home, ".local", "share", "worktrees", repo, "feat", "x"); path != want {
+		t.Errorf("path = %q, want %q", path, want)
 	}
 }

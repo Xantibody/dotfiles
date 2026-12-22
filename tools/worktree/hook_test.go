@@ -32,7 +32,7 @@ func hook(t *testing.T, name string, input map[string]string) (string, int) {
 func TestCreateHookPrintsThePathOfTheWorktreeForName(t *testing.T) {
 	repo := fresh(t)
 	out, code := hook(t, "worktree-create", map[string]string{"hook_event_name": "WorktreeCreate", "cwd": repo, "name": "feat/x"})
-	if code != 0 || out != repo+"@feat/x\n" {
+	if code != 0 || out != placed(repo, "feat/x")+"\n" {
 		t.Errorf("worktree-create = %q (exit %d), want the path alone", out, code)
 	}
 }

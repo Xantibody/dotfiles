@@ -1,5 +1,7 @@
-// Package worktree is `rat worktree`: git worktrees kept beside the
-// repository as <base>@<branch>, where <base> is the main working tree.
+// Package worktree is `rat worktree`: git worktrees kept under one directory
+// of their own (root), each at its repository's path from home and its branch
+// (place). Those made beside the repository as <base>@<branch>, as this did
+// before, are still found and removed.
 //
 //	rat worktree add <branch> [--base <ref>]  make or find the worktree; its path on stdout
 //	rat worktree remove [-f] [<branch>|<path>] remove it and its branch unless that loses work
@@ -30,8 +32,8 @@ func fail(format string, a ...any) error {
 	return &cli.ExitError{Code: 1, Msg: "worktree: " + fmt.Sprintf(format, a...)}
 }
 
-// Add makes the worktree for branch beside the repository dir is in and
-// returns its path; when branch already has one, it returns that. A new
+// Add makes the worktree for branch of the repository dir is in, at place,
+// and returns its path; when branch already has one, it returns that. A new
 // branch starts at baseRef, or at the remote's HEAD when baseRef is "".
 func Add(dir, branch, baseRef string, stderr io.Writer) (string, error) {
 	trees, err := list(dir)
@@ -44,7 +46,10 @@ func Add(dir, branch, baseRef string, stderr io.Writer) (string, error) {
 		}
 	}
 	base := trees[0].path
-	path := base + "@" + branch
+	path, err := place(base, branch)
+	if err != nil {
+		return "", err
+	}
 	opts, commit, err := checkout(base, branch, baseRef, stderr)
 	if err != nil {
 		return "", err

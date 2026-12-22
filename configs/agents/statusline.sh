@@ -84,7 +84,7 @@ rate_limit() {
 
 # --- Row 1: where -------------------------------------------------------
 
-# A worktree's own directory is named after its branch (<repo>@<branch>), so
+# A worktree's own directory is named after its branch, not its repository, so
 # inside git the name comes from the .git every worktree of the repo shares.
 common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
 if [ -n "$common" ]; then

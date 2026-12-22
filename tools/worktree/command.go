@@ -11,7 +11,7 @@ import (
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "worktree",
-		Short: "Git worktrees beside the repository as <base>@<branch>",
+		Short: "Git worktrees under ~/.local/share/worktrees, by repository and branch",
 	}
 
 	var baseRef string

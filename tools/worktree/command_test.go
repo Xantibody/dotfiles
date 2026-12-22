@@ -23,7 +23,7 @@ func rat(t *testing.T, args ...string) (string, int) {
 func TestCommandAddPrintsOnlyThePath(t *testing.T) {
 	repo := fresh(t)
 	out, code := rat(t, "add", "feat/x")
-	if code != 0 || out != repo+"@feat/x\n" {
+	if code != 0 || out != placed(repo, "feat/x")+"\n" {
 		t.Errorf("add = %q (exit %d), want the path alone", out, code)
 	}
 }
@@ -45,11 +45,11 @@ func TestCommandPruneListsAndRemovesOnlyWithYes(t *testing.T) {
 		t.Fatal("add failed")
 	}
 	out, code := rat(t, "prune")
-	if code != 0 || out != repo+"@feat/x\n" || !exists(repo+"@feat/x") {
+	if code != 0 || out != placed(repo, "feat/x")+"\n" || !exists(placed(repo, "feat/x")) {
 		t.Fatalf("prune = %q (exit %d), want the candidate listed and kept", out, code)
 	}
 	out, code = rat(t, "prune", "--yes")
-	if code != 0 || out != repo+"@feat/x\n" || exists(repo+"@feat/x") {
+	if code != 0 || out != placed(repo, "feat/x")+"\n" || exists(placed(repo, "feat/x")) {
 		t.Errorf("prune --yes = %q (exit %d), want the candidate listed and removed", out, code)
 	}
 }

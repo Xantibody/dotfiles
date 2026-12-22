@@ -20,6 +20,10 @@ func Remove(dir, target string, force bool, stderr io.Writer) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	top, err := root()
+	if err != nil {
+		return "", err
+	}
 	if !force {
 		if err := keepsWork(base, t); err != nil {
 			return "", err
@@ -28,6 +32,7 @@ func Remove(dir, target string, force bool, stderr io.Writer) (string, error) {
 	if _, err := git(base, stderr, "worktree", "remove", "--force", t.path); err != nil {
 		return "", err
 	}
+	removeEmptyParents(t.path, top)
 	removeEmptyParents(t.path, filepath.Dir(base))
 	if t.branch == "" {
 		return base, nil
@@ -42,11 +47,13 @@ func Remove(dir, target string, force bool, stderr io.Writer) (string, error) {
 	return base, nil
 }
 
-// removeEmptyParents removes the directories above path that are left empty
-// (repo@feat once repo@feat/x is gone), stopping at stop, the directory the
-// main working tree sits in. A directory that still holds anything stays.
+// removeEmptyParents removes the directories between stop and path that are
+// left empty (feat once feat/x is gone); it does nothing when path is not
+// under stop. A directory that still holds anything stays.
+//
+// AIDEV-NOTE: Remove calls it for root and for the directory the main working tree sits in, because the worktrees made before root existed are still there as <base>@<branch>
 func removeEmptyParents(path, stop string) {
-	for d := filepath.Dir(path); d != stop && strings.HasPrefix(d, stop); d = filepath.Dir(d) {
+	for d := filepath.Dir(path); strings.HasPrefix(d, stop+string(filepath.Separator)); d = filepath.Dir(d) {
 		if os.Remove(d) != nil {
 			return
 		}
@@ -107,7 +114,7 @@ func find(trees []tree, dir, target string) (tree, error) {
 	for i, t := range trees {
 		if (target != "" && t.branch == target) || samePath(t.path, want) {
 			if i == 0 {
-				return tree{}, fail("%s is the main worktree; only the worktrees beside it are removed", t.path)
+				return tree{}, fail("%s is the main worktree; only its other worktrees are removed", t.path)
 			}
 			return t, nil
 		}
