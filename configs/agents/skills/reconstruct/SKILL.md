@@ -89,7 +89,7 @@ git log --oneline <base>..HEAD
 git diff --stat <base>..HEAD
 ```
 
-If there are uncommitted changes, ask whether they belong in the reconstruction (commit them via the `commit` skill first) or not (stash them). This is the one question the skill always asks: leaving them in the working tree means `git reset --soft` mixes them into the unstaged pool and they get silently absorbed into whichever group is staged next, and which way they go is the user's call.
+If there are uncommitted changes, settle them before the reset: leaving them in the working tree means `git reset --soft` mixes them into the unstaged pool and they get silently absorbed into whichever group is staged next. Changes this work made belong in the reconstruction: commit them via the `commit` skill first. A file this work did not touch is stashed (`git stash push -u -- <file>`), restored with `git stash pop` after Step 6 and named in the report. Ask only when it cannot be told which a file is.
 
 ### Step 3: Analyze and group
 

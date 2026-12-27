@@ -50,7 +50,7 @@ Determine the scope from the staged changes:
 
 When asked to commit changes:
 
-1. Run `git status --short`. If nothing is staged, ask what to include — or, when the working tree is a single logical change, propose staging it all. Never stage silently; unrelated files end up in the wrong commit
+1. Run `git status --short`. If nothing is staged, stage the files this work changed, by name, without asking. A modified file this work did not touch stays out and is named in the report; ask only when it cannot be told whether a file belongs to this work. Never `git add -A` over a tree that holds such a file; unrelated files end up in the wrong commit
 2. Run `git diff --cached --name-only` to see staged files
 3. Infer the scope using the rules above
 4. Determine the commit type from the nature of the changes

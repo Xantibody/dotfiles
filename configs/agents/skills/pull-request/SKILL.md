@@ -46,9 +46,10 @@ longer and wastes the reviewer's time. Brevity is courtesy, not laziness.
    git branch -f "$BASE" "origin/$BASE"
    ```
 
-2. **Uncommitted changes:** ask the user whether to include them, then commit
-   via the `commit` skill. A PR that omits half the change invites a review of
-   the wrong thing.
+2. **Uncommitted changes:** commit the ones this work made via the `commit`
+   skill, without asking; a PR that omits half the change invites a review
+   of the wrong thing. A file this work did not touch stays out and is named
+   in the report. Ask only when it cannot be told which a file is.
 
 3. **Confirm the range:** read `git log --oneline "origin/$BASE..HEAD"`. Empty
    means step 1 went wrong. Unfamiliar commits are the user's unpushed work —
