@@ -69,18 +69,42 @@ in
 
   flake.modules.darwin.karabiner =
     { pkgs, ... }:
+    let
+      # HACK(https://github.com/nix-darwin/nix-darwin/issues/1041): nix-darwin の
+      # module は 14 系の launchd 構成のままで、15 系 (SMAppService) では起動できない。
+      # 直ったら nixpkgs の版に戻す
+      karabiner = pkgs.karabiner-elements.overrideAttrs {
+        version = "14.13.0";
+        src = pkgs.fetchurl {
+          url = "https://github.com/pqrs-org/Karabiner-Elements/releases/download/v14.13.0/Karabiner-Elements-14.13.0.dmg";
+          hash = "sha256-gmJwoht/Tfm5qMecmq1N6PSAIfWOqsvuHU8VDJY8bLw=";
+        };
+      };
+
+      binDir = "Library/Application Support/org.pqrs/Karabiner-Elements/bin";
+
+      # AIDEV-NOTE: macOS は bundle の外の実行ファイルの入力監視の許可を、symlink を辿った先の
+      # 絶対パスで覚える。普通の derivation だと stdenv が変わるだけでパスが動いて許可の
+      # 取り直しになるので、中身のハッシュだけでパスが決まる fixed-output にする。skhd のように
+      # mkAppBundle で包むと、pqrs の署名が bundle id を名乗るだけの ad-hoc 署名に落ちる
+      bin =
+        pkgs.runCommand "karabiner-elements-bin-${karabiner.version}"
+          {
+            outputHashMode = "recursive";
+            outputHash = "sha256-/qU2aDlMl8tFTArE1ZUoVXToJPlqJv021CTcNsp5BbI=";
+          }
+          ''
+            cp -R "${karabiner}/${binDir}" $out
+          '';
+    in
     {
       services.karabiner-elements = {
         enable = true;
-        # HACK(https://github.com/nix-darwin/nix-darwin/issues/1041): nix-darwin の
-        # module は 14 系の launchd 構成のままで、15 系 (SMAppService) では起動できない。
-        # 直ったら nixpkgs の版に戻す
-        package = pkgs.karabiner-elements.overrideAttrs {
-          version = "14.13.0";
-          src = pkgs.fetchurl {
-            url = "https://github.com/pqrs-org/Karabiner-Elements/releases/download/v14.13.0/Karabiner-Elements-14.13.0.dmg";
-            hash = "sha256-gmJwoht/Tfm5qMecmq1N6PSAIfWOqsvuHU8VDJY8bLw=";
-          };
+        package = karabiner.overrideAttrs {
+          postInstall = ''
+            rm -r "$out/${binDir}"
+            ln -s ${bin} "$out/${binDir}"
+          '';
         };
       };
 
