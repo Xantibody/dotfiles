@@ -53,13 +53,14 @@ var commandsURLs = []string{
 // seen on commandsURLs as of fallbackDate. Update it when the validator
 // reports a difference; the message lists the names to add or remove.
 var fallbackBundled = []string{
-	"agents", "artifact-capabilities", "artifact-diagramming", "artifacts",
-	"auto-mode-setup", "chrome", "cost", "design-login",
+	"access", "agents", "artifact-capabilities", "artifact-diagramming",
+	"artifacts", "auto-mode-setup", "buddy", "changelog", "chrome", "cost",
 	"desktop", "diff", "exit", "fewer-permission-prompts", "focus",
 	"heapdump", "help", "hooks", "ide", "init", "insights", "install-github-app",
 	"install-slack-app", "keybindings", "list-agents", "login", "logout",
-	"memory", "mobile", "passes", "permissions", "plugin-authoring", "powerup",
-	"privacy-settings", "radio", "rate-limit-options", "recap", "release-notes",
+	"memory", "mobile", "notifications", "passes", "permissions",
+	"plugin-authoring", "powerup", "privacy-settings", "radio",
+	"rate-limit-options", "recap",
 	"reload-skills", "remote-control", "remote-env", "restart", "rewind", "run",
 	"run-skill-generator",
 	"sandbox", "scroll-speed", "security-review", "setup-bedrock",
@@ -71,7 +72,7 @@ var fallbackBundled = []string{
 
 // fallbackFields is the Frontmatter reference table as of fallbackDate.
 // Update both when the validator reports a difference from the live docs.
-const fallbackDate = "2026-11-11"
+const fallbackDate = "2026-12-27"
 
 var fallbackFields = []string{
 	"name", "description", "when_to_use", "argument-hint", "arguments",
