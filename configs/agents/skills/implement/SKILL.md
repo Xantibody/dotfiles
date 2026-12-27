@@ -42,50 +42,9 @@ State is `holds`, `fails`, `n/a` or `unknown` (with why). The verdict is **done*
 
 ## Red-Green-Refactor Cycle
 
-### Red Phase (Write Failing Test)
+Work in Red → Green → Refactor: one failing test, the least code that passes it, refactoring only while green. A structural change (a rename, an extraction, a move) and a behavioural one never share a commit, and the structural one goes first.
 
-- Start by writing a failing test that defines a small increment of functionality
-- Use meaningful test names that describe behavior (e.g., "shouldSumTwoPositiveNumbers")
-- Make test failures clear and informative
-- Write the simplest failing test first
-
-### Green Phase (Make It Pass)
-
-- Write just enough code to make the test pass - no more
-- Use the simplest solution that could possibly work
-- Do not add extra features or edge case handling yet
-- Before writing an anchor over a workaround, ask whether a type, a lint rule or a different API would make the workaround unnecessary, and when one would, use it instead: a comment that explains a trap leaves the trap for the next reader. What stays gets an anchor: a workaround for something outside the repository is `HACK(<issue URL>)`; a constraint forced from outside the code, or an alternative tried and dropped, is `AIDEV-NOTE`. The global instructions (AGENTS.md / CLAUDE.md) have the exact forms, and a grep for `HACK(` or `AIDEV-NOTE` is how the next session finds them.
-
-### Refactor Phase (Improve Structure)
-
-- Refactor only when tests are passing
-- Use established refactoring patterns with their proper names
-- Make one refactoring change at a time
-- Run tests after each refactoring step
-- Prioritize refactorings that remove duplication or improve clarity
-
-## Tidy First Approach
-
-Separate all changes into two distinct types:
-
-| Type       | Description                                | Examples                                  |
-| ---------- | ------------------------------------------ | ----------------------------------------- |
-| STRUCTURAL | Rearranging code without changing behavior | Renaming, extracting methods, moving code |
-| BEHAVIORAL | Adding or modifying actual functionality   | New features, bug fixes                   |
-
-Rules:
-
-- Never mix structural and behavioral changes in the same commit
-- Always make structural changes first when both are needed
-- Validate structural changes do not alter behavior by running tests before and after
-
-## Code Quality Standards
-
-- Eliminate duplication ruthlessly
-- Express intent clearly through naming and structure
-- Make dependencies explicit
-- Keep methods small and focused on a single responsibility
-- Minimize state and side effects
+Before writing an anchor over a workaround, ask whether a type, a lint rule or a different API would make the workaround unnecessary, and when one would, use it instead: a comment that explains a trap leaves the trap for the next reader. What stays gets an anchor: a workaround for something outside the repository is `HACK(<issue URL>)`; a constraint forced from outside the code, or an alternative tried and dropped, is `AIDEV-NOTE`. The global instructions (AGENTS.md / CLAUDE.md) have the exact forms, and a grep for `HACK(` or `AIDEV-NOTE` is how the next session finds them.
 
 ## Defect Fixing Workflow
 
