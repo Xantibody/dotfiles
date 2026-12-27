@@ -233,24 +233,6 @@ export async function hrStatus({ freee, slack, clickup, state, channel }: Deps) 
 }
 ```
 
-Close relatives, for vocabulary rather than to adopt wholesale:
-
-- Ports & Adapters (Hexagonal) and Clean Architecture: service code is the
-  adapters at the edge, use cases are in the middle, dependencies point
-  inward. Here a consumer declares only the methods it calls, and a shared
-  port waits for a second service in the same role, as
-  traPtitech/NeoShowcase's `domain/backend.go` does for Docker and k8s.
-- Rails / Laravel thin jobs: `app/jobs` lists the steps, service objects
-  do the work.
-- Temporal workflows and activities: the workflow is the steps only, an
-  activity is each call to the outside.
-- Idempotency keys and the Inbox pattern: the per-step done-marker that
-  makes an at-least-once run safe to repeat.
-- pnpm workspaces' `apps/` and `packages/`: a dev tool kept out of the
-  production image by being a separate package.
-- Feature-Sliced Design and Bulletproof React's `features/`: a UI split
-  by thing first, each thing holding its own components and state.
-
 # Running Behaviour
 
 A program is run by something else — a shell pipe, a scheduler, CI, a
@@ -282,9 +264,6 @@ container — and should be easy for that runner to trust and to restart.
   the done-markers rely on.
 - A one-off or admin task is another entry built from the same service
   code and processing, not a separate script that drifts.
-
-Close relatives: the Unix philosophy and clig.dev for commands, the
-Twelve-Factor App for services.
 
 # Command Usage
 
