@@ -25,12 +25,9 @@ in
       '';
     in
     {
-      sops = {
-        age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-        secrets.work-gitconfig = {
-          sopsFile = ../../secrets/work-git.yaml;
-          key = "gitconfig";
-        };
+      sops.secrets.work-gitconfig = {
+        sopsFile = ../../secrets/work-git.yaml;
+        key = "gitconfig";
       };
 
       programs.git.includes = [

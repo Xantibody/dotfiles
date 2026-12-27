@@ -4,7 +4,12 @@ let
   hm = config.flake.modules.homeManager;
 in
 {
-  flake.modules.homeManager.sops = inputs.sops-nix.homeManagerModules.sops;
+  flake.modules.homeManager.sops =
+    { config, ... }:
+    {
+      imports = [ inputs.sops-nix.homeManagerModules.sops ];
+      sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
+    };
 
   flake.modules.darwin.sops = {
     home-manager.sharedModules = [ hm.sops ];
