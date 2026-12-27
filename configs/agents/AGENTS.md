@@ -16,6 +16,9 @@ for a feature or a fix; the `check` skill runs a project's verification.
   it will do that has a closing condition is filed and its URL reported,
   and the rest is named in the report with its home and not filed. In
   someone else's repository, ask before filing.
+- A worktree whose branch is merged is removed without asking: `rat
+  worktree prune` lists the worktrees with nothing to lose (merged or never
+  used) and `--yes` removes them. One it does not list is asked about.
 
 # Repository Conventions
 
