@@ -216,6 +216,14 @@ func TestHook(t *testing.T) {
 		{"Edit that keeps a TODO already there",
 			edit(b, "# TODO: split this\necho plain", "# TODO: split this\necho done"),
 			silent()},
+
+		{"Edit that adds a comment that excuses the implementation",
+			edit(b, "echo plain", "# the tool has no dry run, so this only prints\necho plain"),
+			warns("excuses the implementation: # the tool has no dry run, so this only prints",
+				"look for what removes the limit", "redo the code")},
+		{"Edit that adds a comment that describes the code",
+			edit(b, "echo plain", "# prints the greeting\necho plain"),
+			silent()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := fixture(t)

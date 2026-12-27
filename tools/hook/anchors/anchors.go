@@ -7,7 +7,10 @@
 //     permissionDecision "ask", so the user confirms the removal;
 //   - a line the edit adds with a HACK that has no issue URL, or with a
 //     TODO / FIXME, comes back as a warning in additionalContext, without
-//     stopping the edit.
+//     stopping the edit;
+//   - a comment the edit adds that excuses the implementation (excuse.go)
+//     comes back as the same kind of warning, asking for a look at what
+//     removes the limit before the comment stays.
 //
 // When none of these applies it writes nothing.
 //
@@ -75,9 +78,10 @@ func run(stdin io.Reader, stdout io.Writer) error {
 		return err
 	}
 	lost := 0
-	var nourl, todo []string
+	var nourl, todo, excuse []string
 	for _, p := range pairs {
 		lost += countAnchors(p.old) - countAnchors(p.new)
+		excuse = append(excuse, excuses(file, p)...)
 		for _, line := range addedLines(p) {
 			if missingURL(line) {
 				nourl = append(nourl, line)
@@ -93,8 +97,16 @@ func run(stdin io.Reader, stdout io.Writer) error {
 		ctx = append(ctx, "Anchors in "+file+" (read before editing; update the one above code you change):\n"+
 			strings.Join(found, "\n"))
 	}
-	if len(nourl)+len(todo) > 0 {
+	if len(nourl)+len(todo)+len(excuse) > 0 {
 		warn := []string{"Comment warnings (not blocking):"}
+		for _, l := range excuse {
+			warn = append(warn, "- A comment that excuses the implementation: "+l)
+		}
+		if len(excuse) > 0 {
+			warn = append(warn, "  Before it stays, look for what removes the limit: the tool's or library's current docs and release notes, another API or flag, a type, a lint rule, a maintained library. When one applies, redo the code so that the comment is not needed. When none does, keep the reason as "+noteTag+
+				": <the constraint and where it comes from>, or "+hackOpen+
+				"<issue URL>) for a workaround an issue tracks, and say what you looked up. Work put off is not a comment: do it now, or sort it with the issue skill's deferred-work table.")
+		}
 		for _, l := range nourl {
 			warn = append(warn, "- "+hackOpen+" without an issue URL: "+l+"\n  Write "+hackOpen+
 				"<issue URL>): <what to remove once the issue is fixed>, or "+noteTag+
