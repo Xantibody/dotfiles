@@ -155,6 +155,13 @@ func TestGate(t *testing.T) {
 			gitT(t, "commit", "-q", "-m", "from a subdir")
 			expectTrailers(t, "true (in sub)")
 		}},
+		{"a script in a temporary directory is recorded by its name", "observe", func(t *testing.T) {
+			write(t, "a", "a")
+			pass(t, "echo", "/private/tmp/session/scratchpad/test.sh")
+			gitT(t, "add", "a")
+			gitT(t, "commit", "-q", "-m", "temporary script")
+			expectTrailers(t, "echo test.sh")
+		}},
 		{"a failing command is not recorded", "observe", func(t *testing.T) {
 			write(t, "a", "a")
 			if err := gate(t, "run", "--", "false"); err == nil {
@@ -293,5 +300,28 @@ func TestHelp(t *testing.T) {
 	var stdout, stderr strings.Builder
 	if code := cli.Main(cli.Root(Command()), []string{"verify-gate"}, strings.NewReader(""), &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "commit-msg") {
 		t.Errorf("exit %d, stdout %q, stderr %q; want 0 and the help", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestShortenTemp(t *testing.T) {
+	for _, tc := range []struct{ name, label, want string }{
+		{"no path", "go test ./...", "go test ./..."},
+		{"macOS TMPDIR", "sh /var/folders/ab/cd/T/x/test.sh", "sh test.sh"},
+		{"Linux", "sh /tmp/x/test.sh", "sh test.sh"},
+		{"every path", "diff /tmp/x/a /var/tmp/x/b", "diff a b"},
+		{"flag value", "nix build --file=/tmp/x/a.nix", "nix build --file=a.nix"},
+		{"inside a nix expression", "nix eval --expr import /private/tmp/x/a.nix { b = 1; }", "nix eval --expr import a.nix { b = 1; }"},
+		{"closed by a delimiter", `sh -c (cat "/tmp/x/a"; cat '/tmp/x/b';cat /tmp/x/c)`, `sh -c (cat "a"; cat 'b';cat c)`},
+		{"in a list of paths", "env PATH=/tmp/x/bin:/usr/bin true", "env PATH=bin:/usr/bin true"},
+		{"a file URL", "nix build git+file:///private/tmp/x/repo", "nix build git+file://repo"},
+		{"a directory", "ls /tmp/x/", "ls x"},
+		{"the temporary directory itself", "ls /tmp", "ls /tmp"},
+		{"a tmp directory elsewhere", "ls /srv/app/tmp/cache ./tmp/a tmp/b", "ls /srv/app/tmp/cache ./tmp/a tmp/b"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := shortenTemp(tc.label); got != tc.want {
+				t.Errorf("shortenTemp(%q) = %q, want %q", tc.label, got, tc.want)
+			}
+		})
 	}
 }

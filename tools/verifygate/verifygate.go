@@ -21,6 +21,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"syscall"
@@ -50,7 +51,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return nil
 	}
 
-	label := strings.Join(args, " ")
+	label := shortenTemp(strings.Join(args, " "))
 	prefix, err := git(nil, nil, "rev-parse", "--show-prefix")
 	if err != nil {
 		return fail("%v", err)
@@ -72,6 +73,23 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 	fmt.Fprintf(stderr, "verify-gate: recorded '%s' for tree %s\n", label, tree)
 	return nil
+}
+
+// pathChar is a character of a path element; a quote, a bracket or a separator
+// ends the path, since a label also holds shell and nix expressions.
+const pathChar = `[^\s/'"\x60:;,|&<>(){}\[\]]`
+
+// tempPath is a path under a temporary directory, as macOS and Linux place
+// them, with what stands before it ($1) and its last element ($2). A tmp/
+// inside another path (/srv/tmp/x, ~/tmp/x) is not one.
+var tempPath = regexp.MustCompile(`(^|://|[^\w./~}-])(?:/private)?/(?:tmp|var/tmp|var/folders)/` +
+	`(?:` + pathChar + `*/)*(` + pathChar + `+)/*`)
+
+// shortenTemp cuts every temporary path in label down to its last element.
+// The trailer is published with the commit, where the rest of such a path
+// names a session and a user and leads nowhere.
+func shortenTemp(label string) string {
+	return tempPath.ReplaceAllString(label, "$1$2")
 }
 
 // exitCode is the code a shell would report: 128 + the signal for a command
