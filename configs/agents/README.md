@@ -49,7 +49,6 @@ flowchart TD
   pr -.->|"未コミットがある時"| commit
   pr -.->|"before / after を撮る時"| shot
   pr -.->|"やらなかったことを残す時"| issue
-  check -.->|"3 回直しても落ちる時"| osekkai
   issue -->|"本文を書く時"| osekkai
   issue -->|"gh に渡す前"| lbskill
   lbskill --> lint
@@ -75,14 +74,11 @@ flowchart LR
   profile["profile<br/>計測"]
   check["check"]
   commit["commit"]
-  osekkai["osekkai"]
   issue["issue"]
 
   user --> version & bp & docs & refactor & profile
   version -->|"tag 前"| check
-  version -->|"報告の URL"| osekkai
   version -.->|"tag 後は /branch-protection を案内"| bp
-  bp -->|"報告の URL"| osekkai
   docs -.->|"コードを直すなら /refactor を案内"| refactor
   docs -.->|"TODO は"| issue
   refactor -.->|"計画を実行する時"| check

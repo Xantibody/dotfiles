@@ -38,7 +38,7 @@ shape and drop the sections that don't fit.
 
 Load the `osekkai` skill before drafting — every body a human reads is
 written through it: the reader, what they know, and the bullet structure
-shared with the `pull-request` skill and with reports to the user.
+shared with the `pull-request` skill.
 
 ### Bug report
 
@@ -193,7 +193,7 @@ Only add labels after confirming they exist with `gh label list` (use
 label to `--label` fails the whole creation.
 
 Once created, the issue URL is the closing line of the report, bare and alone
-on it, as the `osekkai` skill describes. If creation is denied by permissions, hand
-over the command with the real path substituted, in the form
+on it. If creation is denied by permissions, hand over the command with the
+real path substituted, in the form
 `! gh issue create --title "..." --body-file <path>`, so the user can run it
 in their own session.

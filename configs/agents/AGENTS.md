@@ -10,8 +10,9 @@ for a feature or a fix; the `check` skill runs a project's verification.
 - Commit a unit of work once its checks pass, without asking, and give the
   hash in the report. Where it lands (the default branch or a branch for a
   PR) is the repository's rule.
-- An end-of-task report is written through the `osekkai` skill, which also
-  says how it closes. What it left out is sorted with the `issue` skill's
+- The `osekkai` skill is for PR and issue bodies. Any other text, an
+  end-of-task report included, goes through it only when the user asks.
+- What an end-of-task report left out is sorted with the `issue` skill's
   deferred-work table without asking: in the user's own repository, work
   it will do that has a closing condition is filed and its URL reported,
   and the rest is named in the report with its home and not filed. In

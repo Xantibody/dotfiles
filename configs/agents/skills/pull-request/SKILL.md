@@ -122,7 +122,7 @@ split; say so to the user.
 
 Load the `osekkai` skill before drafting — every body a human reads is
 written through it: the reader, what they know, and the bullet structure
-shared with the `issue` skill and with reports to the user. The body format:
+shared with the `issue` skill. The body format:
 
 ```markdown
 ## なぜやるか
@@ -355,8 +355,8 @@ the form `! <command>`, and continue once they have run it.
 Give the user the title and the CI outcome. State explicitly what you left
 out — files not committed, checks that couldn't run, a diagram you could not
 render. A PR that looks complete but isn't is the most expensive failure
-here. The PR URL is the closing line, bare and alone on it, as the `osekkai`
-skill describes — the user opens the PR from the terminal.
+here. The PR URL is the closing line, bare and alone on it — the user opens
+the PR from the terminal.
 
 Then sort the やらなかったこと with the `issue` skill's deferred-work table,
 without asking. In the user's own repository (Pre-flight 0), an item that
