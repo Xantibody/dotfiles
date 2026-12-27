@@ -48,6 +48,7 @@ in
       "neovim"
       "firefox"
       "magical-merchant"
+      "sops"
     ] darwin;
 
     my.user = {

@@ -1,4 +1,4 @@
-# sops-nix。実際に復号しているのは work host の gitconfig だけ (modules/git/work.nix)。
+# sops-nix。どの secret を復号するかは、それを使う機能のファイルが書く。
 { inputs, config, ... }:
 let
   hm = config.flake.modules.homeManager;

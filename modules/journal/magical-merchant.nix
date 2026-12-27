@@ -1,12 +1,15 @@
 # 自作のジャーナル (github:Xantibody/magical-merchant)。
 # アプリと CLI、同期設定は darwin / nixos module 側が持っている。
+# 同期先のバケットと鍵は 1 行の接続コードにまとめて sops で暗号化してあり、
+# 復号は home-manager 側がするので、ホストには sops も挙げる。
 { inputs, config, ... }:
 let
   hm = config.flake.modules.homeManager;
-  service = {
+  service = config: {
     enable = true;
     cli.enable = true;
-    workersUrl = "https://magical-merchant.sync.r-aizawa.com";
+    connectionFile =
+      config.home-manager.users.${config.my.user.name}.sops.secrets.magical-merchant.path;
     autoSync = true;
     syncOnStart = true;
   };
@@ -21,6 +24,11 @@ let
 in
 {
   flake.modules.homeManager.magical-merchant = {
+    sops.secrets.magical-merchant = {
+      sopsFile = ../../secrets/magical-merchant.yaml;
+      key = "connection";
+    };
+
     # abbr は CLI のサブコマンドをそのまま略したもので、
     # 引数を足す余地を残すため -m や --last は畳み込んでいない
     # AIDEV-NOTE: scrawl は mms* 。mms (show) と紛らわしいが、旧名の mmt* を残すと t が何の頭文字でもなくなる
@@ -61,7 +69,12 @@ in
   };
 
   flake.modules.darwin.magical-merchant =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ inputs.magical-merchant.darwinModules.default ];
 
@@ -77,7 +90,7 @@ in
 
       # 上流 module は自前の package を mkDefault で入れるので、overlay だけでは
       # 入るのは署名し直す前の .app のまま
-      services.magical-merchant = service // {
+      services.magical-merchant = service config // {
         package = pkgs.magical-merchant;
       };
 
@@ -94,11 +107,11 @@ in
       imports = [ inputs.magical-merchant.nixosModules.default ];
 
       # NixOS には console user が決まらないので、sync-config.json を置く先を名指しする
-      services.magical-merchant = service // {
+      services.magical-merchant = service config // {
         user = config.my.user.name;
       };
 
-      # Linux 版はログインのトークンを Secret Service に置くので、それを提供する daemon が要る
+      # Linux 版は手で接続したときの鍵を Secret Service に置くので、それを提供する daemon が要る
       services.gnome.gnome-keyring.enable = true;
       # keyring が既定で連れてくる SSH agent は networking の programs.ssh.startAgent と共存できない
       services.gnome.gcr-ssh-agent.enable = false;

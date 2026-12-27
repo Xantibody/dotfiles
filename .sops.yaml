@@ -2,6 +2,7 @@
 # 新しいホストを追加したら age-keygen で鍵を作り、recipient を追記して
 # `sops updatekeys secrets/*.yaml` で再暗号化する。
 keys:
+  # private-macbook-pro-m3 にも同じ鍵を置いている
   - &work-macbook-pro-m4 age16sxv6prxd70jck6gkeupqysd5p2m5d0wcexnu0y52tfw6arq7fsqfaghwp
 creation_rules:
   - path_regex: secrets/.*

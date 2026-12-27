@@ -577,11 +577,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797764158,
-        "narHash": "sha256-8SA2phYdCWFREDy9T7UC+egNLZcVn8JhoR7KVloLbzw=",
+        "lastModified": 1798396684,
+        "narHash": "sha256-5B97FfSjP7OlH01mtTgZlu0SH5Z4fKUZh0J+GFFwmtQ=",
         "owner": "Xantibody",
         "repo": "magical-merchant",
-        "rev": "31430462583edf17bc1c4ea7128d3f57fbeba851",
+        "rev": "5316085b8a5f68236c7af23a4581f6bcf2cdef13",
         "type": "github"
       },
       "original": {
