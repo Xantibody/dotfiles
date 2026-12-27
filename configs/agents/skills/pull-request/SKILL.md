@@ -106,9 +106,9 @@ it in pieces — what you didn't see doesn't make it into the body.
 Commit bodies are the primary source for the _why_, but verify their claims
 against the diff before repeating them. They are a source, not a draft:
 read them for the facts, close them, and write なぜやるか from scratch in
-the body's language (see Prose). On bot branches (Renovate etc.) with
-no bodies, go read the upstream release notes. Never invent a
-plausible-sounding rationale.
+the body's language. On bot branches (Renovate etc.) with no bodies, go
+read the upstream release notes. Never invent a plausible-sounding
+rationale.
 
 ## Title
 
@@ -155,10 +155,10 @@ shared with the `issue` skill and with reports to the user. The body format:
 - **資料** holds links: the failing run, the issue, the design note. An
   argument that wants to go there belongs in なぜやるか or is cut.
 
-The four subsections below decide how the body reads: at what level it
-speaks (Altitude), how items are arranged (Structure), how much of it
-there is (Length), and what its sentences sound like (Prose). Then
-Diagrams decides whether a picture replaces some of the text.
+The two subsections below decide how the body reads: at what level it
+speaks (Altitude), and how much of it there is and in what shape (Length
+and shape). Then Diagrams decides whether a picture replaces some of the
+text.
 
 ### Altitude
 
@@ -189,104 +189,27 @@ bullet and understand what changed. If they would need the diff, raise the
 altitude; if they would still need the diff after that, that is what the
 diff is for.
 
-### Structure
+### Length and shape
 
-The shape of the information decides the construct. GitHub renders a
-dozen of them — nested and numbered lists, `###` groups, tables, task
-lists, `<details>`, alerts, blockquotes, code blocks, permalinks — and
-each exists because some shape reads badly as anything else. A flat
-bullet list is what you get when you haven't asked what shape the
-information has: a reader scans it once and keeps three items, and the
-body reads as long even when it is short.
-
-Read `references/markdown.md` before writing the body — it maps each
-shape to its construct and names the misuse that makes each one lie.
-The rules that bite most often:
-
-- **Three siblings is the limit at any level.** A fourth item at the same
-  indentation means a grouping is hiding. Find the axis and show it — a
-  parent bullet with members beneath, `1.` when order means something,
-  `###` when the groups are areas of the change. Exceed three only for
-  true peers with no shared axis, and "I couldn't find the axis" is not
-  the same as there being none.
-- **Items that share attributes are a table, not bullets.** Before/after
-  values, option × trade-off, file × why: if every bullet would repeat the
-  same two or three fields, the reader wants columns.
-- **Supporting material collapses; the core never does.** Long output,
-  the full list of touched files, a log — inside `<details>` with a
-  summary that states the conclusion. The template sections stay open.
-
-Preparatory commits — the refactor or two that made the feature possible —
-are one such group: one parent bullet 「先に構造を直した」 with the why,
-members beneath only if the reviewer needs them. They don't go in the
-diagram.
-
-### Length
-
-A bullet is one line and a paragraph is one sentence per line — never
-wrap mid-sentence, GitHub renders the newline as a visible line break in
-a PR body — so line counts say nothing about length; count characters. The whole body fits in one screen: なぜやるか in two or three sentences,
-one idea per bullet everywhere else. Outside the diagram, stay under ~600
-characters; past ~900 you are narrating something the diff or the diagram
-already shows. The budget is a ceiling, not a target: a change of a few
-lines gets a body of a few sentences.
-
-Measure, don't estimate. After the draft, count the body file with fences
-excluded, and cut while it is over:
+Outside the diagram the body stays under ~600 characters; past ~900 it
+is narrating what the diff or the diagram already shows. The budget is a
+ceiling, not a target: a change of a few lines gets a body of a few
+sentences. No line is wrapped mid-sentence, because GitHub renders a
+newline in a PR body as a line break. Measure with fences excluded, and
+cut while it is over:
 
 ````bash
 sed '/^```/,/^```/d' <dir>/pr-body.md | tr -d '\n' | wc -m
 ````
 
-Cut the same information appearing a second time, in this order: a reason
-that なぜやるか already gives, restated on a bullet; a fact a comment in
-the diff already states; a sentence explaining a mechanism the reviewer
-can see in the diff.
+The sentences are plain declaratives, written from scratch: no metaphor,
+no personification, no idiom carried over from an English commit body.
 
-A `。` in the middle of a bullet is the tell. 「issue にするか聞く。テンプレ
-を追加」 is two things that happened and wants two bullets; 「設定画面の
-改善。並び順、検索、既定値」 is an item followed by its members and wants
-a nested list. The only second sentence that stays is the reason for
-the first, and only when なぜやるか has not already given it — a bullet
-whose reason is the PR's reason states the fact alone. In やらなかったこと
-the reason is mandatory, because it is the part the next person cannot
-reconstruct. Budget is not a license to drop it; nest the members instead.
-
-Drawing is a way to delete text. The bullets under a diagram get shorter
-because the structure moved into the picture; if the body is as long with
-the diagram as it would be without, the diagram is decoration.
-
-The budget is per purpose, and a PR normally has one. When a second
-purpose rides along — a cleanup that was found on the way and wouldn't
-earn a review of its own — it gets its own paragraph in なぜやるか and
-its own bullet, and the body grows by that much. That is allowed only
-because the rider is low-risk: nothing deleted that someone depends on,
-no default changed, no behaviour the reviewer has to think hard about. A
-rider that needs thinking is a second PR, not a longer body. The length
-scales with what the reviewer must doubt, not with what was done.
-
-### Prose
-
-The body is written from scratch, in the plain declarative sentences a
-coworker would say aloud. The sources — commit bodies, comments in the
-diff, the diff itself — are read for facts and then closed; none of them
-is a draft. An English commit body translated paragraph by paragraph keeps
-its length and carries its idioms over verbatim: "wins or loses a race"
-becomes 「レースの勝敗で決まる」, "giving the 72 seconds back" becomes
-「72 秒を返さずに済む」, and the reader has to translate back to learn what
-happens. A comment written earlier in the same session is the same author
-repeating themself, in the same words.
-
-- **The subject is the thing; the verb is what happened to it.** 「`rm` が
-  終わる前に走ると落ちる」 names the step, the condition, and the outcome.
-  「レースの勝敗でビルドが決まる」 names none of them.
-- **No metaphor, no personification, no idiom.** Each stands in for a
-  plainer sentence that is always available: 「配信ビルドを預けている」 for
-  「リリースビルドがそのパスを使っている」, 「手当てを入れた」 for 「同じ変更を
-  入れた」, 「畳んだ」 for 「統合した」. Use the plainer one.
-
-The test: read each sentence back as if the reviewer had asked 「つまり何が
-起きる?」. If the answer is a different sentence, write that one instead.
+Three siblings is the limit at any list level, やったこと's top level
+included: a fourth item at the same indentation means a grouping is
+hiding, so find the axis and nest the members under a parent bullet.
+When the body needs more than a list, `references/markdown.md` maps each
+shape of information to the GitHub construct that fits it.
 
 ### Diagrams
 
@@ -304,9 +227,9 @@ diagram, and that rewrite does not reopen the decision.
    between them. An unchanged neighbour counts only when it is an endpoint
    of a new, removed, or rerouted exchange. **Three or more** means the
    reviewer is assembling a picture from text. Draw the exchange.
-2. **Check the size.** If やったこと needs more than three groups after
-   applying Structure, the body runs past ~600 characters, or it carries
-   more than ~10 backtick identifiers, the text is doing a diagram's job.
+2. **Check the size.** If やったこと needs more than three groups, the
+   body runs past ~600 characters, or it carries more than ~10 backtick
+   identifiers, the text is doing a diagram's job.
    Either draw, or raise the altitude until the count drops. Both are
    correct answers; leaving it as is, is not.
 
