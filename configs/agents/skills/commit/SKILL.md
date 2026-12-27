@@ -6,20 +6,7 @@ when_to_use: Whenever the user asks to commit changes, create a commit, or save 
 
 # Conventional Commits (commit)
 
-All commit messages follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification:
-
-```text
-<type>[optional scope]: <description>
-
-[optional body]
-
-[optional footer(s)]
-```
-
-- **type**: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
-- **description**: imperative present tense ("add" not "added"), no capitalized first letter, no trailing dot
-- **body**: explains the motivation for the change and contrasts with previous behavior
-- **breaking changes**: append `!` after type/scope, or add a `BREAKING CHANGE:` footer
+All commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). What this house adds to the specification is below: what the body is for, how the scope is chosen, what gets staged and who pushes.
 
 ## The body carries the why
 
@@ -46,15 +33,8 @@ Determine the scope from the staged changes:
 - Files map to **multiple unrelated scopes**: omit the scope and recommend splitting into atomic commits
 - The user explicitly provides a scope: use it regardless of inference
 
-## How to Use
+## Staging and pushing
 
-When asked to commit changes:
-
-1. Run `git status --short`. If nothing is staged, stage the files this work changed, by name, without asking. A modified file this work did not touch stays out and is named in the report; ask only when it cannot be told whether a file belongs to this work. Never `git add -A` over a tree that holds such a file; unrelated files end up in the wrong commit
-2. Run `git diff --cached --name-only` to see staged files
-3. Infer the scope using the rules above
-4. Determine the commit type from the nature of the changes
-5. Compose the commit message following the format
-6. If the user provides a message, reformat it to follow these rules
+Run `git status --short`. If nothing is staged, stage the files this work changed, by name, without asking. A modified file this work did not touch stays out and is named in the report; ask only when it cannot be told whether a file belongs to this work. Never `git add -A` over a tree that holds such a file; unrelated files end up in the wrong commit.
 
 On the default branch committing ends here: a push to main is denied and stays the user's, so report the commit and let the user push. On a branch that already has a PR, push the new commits yourself once the work they belong to is committed, naming the branch (`git push origin <branch>`): the reviewer and CI are waiting on them. Inside the `implement` skill's cycles that push is its Finishing step, not each commit. A branch with no PR yet is pushed by the `pull-request` skill.
