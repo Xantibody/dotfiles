@@ -57,4 +57,4 @@ When asked to commit changes:
 5. Compose the commit message following the format
 6. If the user provides a message, reformat it to follow these rules
 
-Committing ends here — don't chain a push after the commit. Pushing a branch is the `pull-request` skill's step; a push to main is deny-listed and stays the user's, so on the default branch report the commit and let the user push.
+On the default branch committing ends here: a push to main is denied and stays the user's, so report the commit and let the user push. On a branch that already has a PR, push the new commits yourself once the work they belong to is committed, naming the branch (`git push origin <branch>`): the reviewer and CI are waiting on them. Inside the `implement` skill's cycles that push is its Finishing step, not each commit. A branch with no PR yet is pushed by the `pull-request` skill.

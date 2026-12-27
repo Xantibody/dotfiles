@@ -72,8 +72,10 @@ enough to be worth loading on its own.
 - **The frontmatter says who may start it.** Something that cannot be
   taken back from this machine — a tag, a ruleset, anything published:
   `disable-model-invocation: true`. A local rewrite that `git reflog`
-  undoes is not that; `reconstruct` runs on its own because nothing
-  leaves the machine until the user pushes. The same switch fits a
+  undoes is not that; `reconstruct` runs on its own because the rewrite
+  is local and its one push, `--force-with-lease` to a branch that was
+  already on the remote, is undone by pushing the recorded HEAD back. The
+  same switch fits a
   skill that starts only when the user asks for it by name and that the
   transcripts show the model rarely or never loading (`profile` never,
   `refactor` and `docs` at most twice): its description would otherwise cost every session's listing

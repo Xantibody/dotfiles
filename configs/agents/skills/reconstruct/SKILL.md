@@ -1,6 +1,6 @@
 ---
 name: reconstruct
-description: Reconstruct git commit history on a development branch. Resets messy unpushed commits back to a clean diff against the base branch, then rebuilds logically coherent, minimal commits one by one. A more controllable alternative to interactive rebase. Runs without asking — nothing reaches the remote until the user pushes.
+description: Reconstruct git commit history on a development branch. Resets messy unpushed commits back to a clean diff against the base branch, then rebuilds logically coherent, minimal commits one by one. A more controllable alternative to interactive rebase. Runs without asking — the rewrite is local and `git reflog` undoes it, and only a branch that was already pushed is pushed again, with `--force-with-lease`.
 when_to_use: Whenever the goal-review skill, run against this skill's Goal, returns rebuild — load this right after it, without handing the user a command. Also when the user wants to clean up commits, reorganize history, split commits, squash and recommit, or tidy up before a PR — "コミット整理して", "履歴作り直して", "squash して", "コミット分けて".
 ---
 
@@ -10,7 +10,7 @@ Reset messy development branch history and rebuild it as logically coherent, min
 
 Since `git rebase -i` requires interactive input and cannot be used in Claude Code, this skill achieves equivalent or better results using `git reset --soft` combined with incremental `git add`.
 
-Whether a history needs this at all is judged by the `goal-review` skill against the Goal below; it is what the `implement` and `pull-request` skills run, and on **rebuild** this skill follows it directly. The reset runs without asking because it is local and recoverable: the original HEAD is recorded before it and stays reachable through `git reflog`, and the remote changes only on a push, which stays with the user (`git push` is deny-listed). What it never does is rewrite history someone else has read — see Step 1.
+Whether a history needs this at all is judged by the `goal-review` skill against the Goal below; it is what the `implement` and `pull-request` skills run, and on **rebuild** this skill follows it directly. The reset runs without asking because it is local and recoverable: the original HEAD is recorded before it and stays reachable through `git reflog`. The remote changes only on a push: a branch that was already there is force-pushed in Step 6 with `--force-with-lease`, and the default branch is never pushed, which stays with the user. What it never does is rewrite history someone else has read — see Step 1.
 
 ## Goal
 
@@ -161,9 +161,9 @@ The `git diff` output must be empty — the final tree is identical to the one b
 
 Report the new log, and the original HEAD with the one-line way back (`git reset --hard <original-HEAD>`), so the user can compare before pushing.
 
-If the branch was already on the remote, the rewritten history needs a force push. Hand the user the exact command in the form `! git push --force-with-lease origin <branch>` (`--force-with-lease` refuses to overwrite commits that arrived on the remote since the last fetch, which `--force` would silently destroy).
+If the branch was already on the remote, the rewritten history needs a force push. Run it yourself, naming the branch: `git push --force-with-lease origin <branch>` (`--force-with-lease` refuses to overwrite commits that arrived on the remote since the last fetch, which `--force` would silently destroy). The default branch is never pushed from here: the commits rebuilt on it were unpushed, and pushing them is the user's.
 
 ## Important
 
-- Never push. The remote is the line this skill does not cross; the user does.
+- Never push the default branch, and never rewrite a branch that has an open PR unless the user said to (Step 1). Those are the lines this skill does not cross.
 - To abort mid-reconstruction, `git reset --hard <original-HEAD>`; `git reflog` has it if the recorded hash is lost.
