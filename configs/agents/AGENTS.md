@@ -272,6 +272,12 @@ container — and should be easy for that runner to trust and to restart.
 - Wait by polling under `timeout`, never `sleep`: `gh pr checks <pr> --watch`,
   `gh run watch <id> --exit-status`,
   `timeout 30 bash -c 'until <check>; do sleep 0.5; done'`.
+- `curl` is not denied, so look before each call, a GET included (a GET
+  can trigger an action too): what the URL reaches, what the request
+  carries (a token, a cookie, a file, anything about the user or the
+  project) and what the response is fed into. State what you found with
+  the command. Never pipe a response into a shell or an interpreter; save
+  it and read it first. When one of the three cannot be told, ask.
 - A structural question (callers, definitions, dependencies) goes to
   codegraph's MCP tools; a search by meaning is `ck --sem`; Grep is for an
   exact string or a known name.

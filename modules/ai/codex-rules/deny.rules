@@ -1,6 +1,8 @@
 # codex execpolicy rules for the commands configs/agents/settings.json denies
-# Claude: sleep, rm -rf and a push to main are forbidden here. curl is not listed;
-# the workspace-write sandbox cuts the network, so it already needs approval.
+# Claude: sleep, rm -rf and a push to main are forbidden here. curl is denied
+# for neither agent: AGENTS.md asks for a look at what a call reaches before
+# it runs, and here the workspace-write sandbox cuts the network, so it needs
+# approval as well.
 # Installed as /etc/codex/rules/deny.rules, so they load from the system
 # config layer with no hook trust to grant.
 #
