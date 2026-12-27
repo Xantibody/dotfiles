@@ -434,9 +434,11 @@ render. A PR that looks complete but isn't is the most expensive failure
 here. The PR URL is the closing line, bare and alone on it, as the `osekkai`
 skill describes — the user opens the PR from the terminal.
 
-Then ask whether any of the やらなかったこと should become issues, and
-recommend which — the ones that are follow-up work in this repo, not the
-ones that are out of scope for good. On yes, file them with the `issue`
-skill's deferred-work template, one per item, linking back to the PR. The
-reason each was left out is already written; the issue is where it survives
-the merge.
+Then sort the やらなかったこと with the `issue` skill's deferred-work table,
+without asking. In the user's own repository (Pre-flight 0), an item that
+is follow-up work with a closing condition is filed with that skill's
+deferred-work template, one per item, linking back to the PR, and its URL
+goes in the report above the closing line; the rest is named there with
+its home and not filed. In someone else's repository, ask before filing.
+The reason each was left out is already written; the issue is where it
+survives the merge.

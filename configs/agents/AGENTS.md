@@ -12,7 +12,10 @@ for a feature or a fix; the `check` skill runs a project's verification.
   PR) is the repository's rule.
 - An end-of-task report is written through the `osekkai` skill, which also
   says how it closes. What it left out is sorted with the `issue` skill's
-  deferred-work table before asking whether to file any of it.
+  deferred-work table without asking: in the user's own repository, work
+  it will do that has a closing condition is filed and its URL reported,
+  and the rest is named in the report with its home and not filed. In
+  someone else's repository, ask before filing.
 
 # Repository Conventions
 
