@@ -7,7 +7,9 @@ for a feature or a fix; the `check` skill runs a project's verification.
 
 # Communication
 
-- Before moving to the next task, ask whether to commit the current changes.
+- Commit a unit of work once its checks pass, without asking, and give the
+  hash in the report. Where it lands (the default branch or a branch for a
+  PR) is the repository's rule.
 - An end-of-task report is written through the `osekkai` skill, which also
   says how it closes. What it left out is sorted with the `issue` skill's
   deferred-work table before asking whether to file any of it.
