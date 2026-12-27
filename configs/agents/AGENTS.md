@@ -112,12 +112,10 @@ record it in `docs/architecture.md`.
   the processing. A screen is the UI's entry and builds only what it
   uses.
 - Each use case has its own entry: a plain top-to-bottom script that
-  builds only what it uses, runs the steps and prints the result. No
-  registry of jobs, no shared entry that picks one by name, no runner or
-  wrapper every job passes through — a job that posts nowhere needs no
-  Slack setting. Shared plumbing is extracted only after the same lines
-  stand in two entries; a few repeated lines are not a reason for a
-  framework.
+  builds only what it uses, runs the steps and prints the result, so a
+  job that posts nowhere needs no Slack setting. Shared plumbing is
+  extracted only after the same lines stand in two entries; a few
+  repeated lines are not a reason for a framework.
 - A service's own settings (token, base URL) are read beside the code
   that talks to it. A use case's settings (which channel, which list) are
   read in its entry.
