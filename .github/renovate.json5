@@ -1,6 +1,8 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>Xantibody/renovate-config"],
+  // この行が無いと Renovate は調べるだけになる。App は眠った状態で始まり、preset は mode を持たない
+  mode: "full",
   rebaseWhen: "conflicted",
   // flake.lock は .github/workflows/flake-update.yml が毎朝更新する。Renovate からも
   // lock の PR が来ると衝突するので、ここでは nix を扱わない。
