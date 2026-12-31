@@ -137,9 +137,10 @@ Look for `renovate.json`, `renovate.json5`, `.github/renovate.json5`,
 `.renovaterc*`, or a `renovate` key in `package.json`, and for
 `.github/dependabot.yml`.
 
-**Done** when a Renovate config exists and extends
-`github>Xantibody/renovate-config`, and every rule beside it says something
-only this repository knows. A repository whose own workflow updates
+**Done** when a Renovate config exists, extends
+`github>Xantibody/renovate-config` and sets `mode: "full"` (without it the
+hosted app only looks), and every rule beside them says something only this
+repository knows. A repository whose own workflow updates
 `flake.lock` turns the nix manager off with a comment saying so. A config that
 keeps a stricter merge policy of its own is done too when the reason stands
 beside the rule and `flake.lock` moves.
