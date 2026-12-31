@@ -137,11 +137,18 @@ Look for `renovate.json`, `renovate.json5`, `.github/renovate.json5`,
 `.renovaterc*`, or a `renovate` key in `package.json`, and for
 `.github/dependabot.yml`.
 
-**Done** when a Renovate config exists, extends `config:recommended`, has the
-nix manager on (`nix: { enabled: true }`) so `flake.lock` is tracked, and sets
-`mode: "full"`.
+**Done** when a Renovate config exists and extends
+`github>Xantibody/renovate-config`, and every rule beside it says something
+only this repository knows. A repository whose own workflow updates
+`flake.lock` turns the nix manager off with a comment saying so. A config that
+keeps a stricter merge policy of its own is done too when the reason stands
+beside the rule and `flake.lock` moves.
 
-**Partial**: Renovate without the nix manager (`flake.lock` never moves);
+**Partial**: a config that spells out what the preset holds; the nix manager on
+without `lockFileMaintenance` (an input that follows a branch has no `rev`, so
+`flake.lock` never moves); dependencies grouped by kind rather than because
+they must move together (one failure holds back the rest); an update that CI
+does not build, such as a mobile app's native side, left to merge itself;
 Dependabot only (it does not update `flake.lock`); Renovate and Dependabot both
 on the same ecosystem (duplicate PRs).
 

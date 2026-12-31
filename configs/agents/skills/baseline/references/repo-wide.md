@@ -32,7 +32,7 @@ pins by SHA.
 **Exceptions.** A finding is fixed, not silenced. When a rule does not fit the
 repository, change it in `.github/zizmor.yml` with the reason beside the
 entry; a policy that differs from zizmor's default (pinning by version tag
-instead of SHA, because Renovate already bumps the tags weekly) is a decision
+instead of SHA, because Renovate already bumps the tags) is a decision
 and gets an ADR. Example from one repository:
 
 ```yaml
@@ -40,8 +40,8 @@ rules:
   unpinned-uses:
     config:
       policies:
-        # Version tags, not SHAs: Renovate's github-actions group bumps them
-        # weekly, and a SHA per line is unreviewable without a version comment.
+        # Version tags, not SHAs: Renovate bumps them, and a SHA per line is
+        # unreviewable without a version comment.
         "*": ref-pin
 ```
 
@@ -125,36 +125,48 @@ Until then a repository without it is not `partial` on step 3 for that alone.
 
 **Purpose.** Pinned tools only stay safe while someone moves the pins. Without
 updates, `flake.lock`, the language lock files and the action versions age
-until one upgrade is too large to review; with updates that arrive as small,
-grouped PRs, each one is verified by the same `just check` in CI and merged
-while it is small. This is why it needs step 4: an update PR nobody's CI checks
-is a guess.
+until one upgrade is too large to review. An update that waits for a person
+ages the same way, so everything but a major merges itself once the same
+`just check` is green in CI. This is why it needs step 4: an update nobody's CI
+checks is a guess, and Renovate never merges where there is no CI at all.
 
-**How.** `assets/renovate.json5` at the repository root. The parts that hold
-for every repository are in the asset: `mode: "full"` (the Mend app installed
-on all repositories otherwise starts silent), the nix manager switched on so
-`flake.lock` is tracked, one PR for the flake inputs and one for the actions.
-Then group the stack's own dependencies so a week brings a few PRs rather
-than one per package — one repository's rules, as an example:
+**How.** `assets/renovate.json5` at the repository root extends
+https://github.com/Xantibody/renovate-config, which holds the policy for every
+repository: one PR per dependency, merged by Renovate when every check is
+green, majors left to a person, three days between a release and its PR, and
+`flake.lock` once a week. A change there reaches every repository with no PR of
+its own, so a rule that is true everywhere goes there and never into a
+repository's config. In a repository that is not the user's, write the rules
+into its own config instead.
+
+Then add what only this repository knows, each with a `description`:
+
+- **Dependencies that only work at the same version** get one `groupName`.
+  Nothing is grouped just to have fewer PRs: one failure in a group holds back
+  the rest.
+- **What CI does not build** must not merge itself. Look for it before adding
+  the preset: a mobile app's Gradle and Swift side, a plugin whose npm package
+  carries native code, an SDK that has to match a tool users already run. Set
+  `automerge: false`, and `dependencyDashboardApproval: true` so that the
+  waiting PRs do not use up the limit of open ones. Lock file maintenance can
+  move the same package within its range, so it waits too.
+- **A dependency Nix pins as well** (a browser revision, a hash in a Nix
+  derivation) is held back with `enabled: false`, saying what to move together.
+- **`platformAutomerge: true`** only where the CI job is a required check.
+  GitHub waits for nothing else, so without one it merges before CI ends.
 
 ```json5
 {
-  description: "Each crate separately is too many; config:recommended still splits out majors.",
-  matchManagers: ["cargo"],
-  matchUpdateTypes: ["minor", "patch"],
-  groupName: "cargo dependencies",
-},
-{
-  description: "Give a new npm release a day before it lands.",
-  matchManagers: ["npm"],
-  groupName: "npm dependencies",
-  minimumReleaseAge: "1 day",
-  internalChecksFilter: "strict",
+  description: "CI builds only the web side, so a green check says nothing about the Android app.",
+  matchManagers: ["gradle", "gradle-wrapper"],
+  dependencyDashboardApproval: true,
+  automerge: false,
 },
 ```
 
-A dependency that must move in step with something Nix pins (a browser
-revision, a hash in a Nix derivation) is held back with `enabled: false` and a
-`description` saying what to move together, rather than left to break CI
-every week. Installing the Mend Renovate app on the repository is outside the
-repository and is the user's to do; the report names it.
+A git crate's package name is its repository URL, so match it with
+`matchDepNames`; a rule on `matchPackageNames` silently matches nothing.
+`renovate-config-validator` does not catch that, nor a misspelled preset, so
+read the plan of a local run (`renovate --platform=local --dry-run=lookup`)
+before trusting a rule. Installing the Mend Renovate app on the repository is
+outside the repository and is the user's to do; the report names it.

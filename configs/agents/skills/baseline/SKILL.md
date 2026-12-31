@@ -219,10 +219,12 @@ instead of moving to oxlint, chose a ratchet over a mass fix — each in the
 commit of the step that made the choice.
 
 **7. Dependency updates.** `assets/renovate.json5` at the repository root:
-Renovate updates the language dependencies, the actions and, with its nix
-manager, `flake.lock`, in small grouped PRs that CI checks. Group the stack's
-own dependencies the way `references/repo-wide.md` describes. Installing the
-Renovate app on the repository is outside it and is the user's to do.
+it extends the preset every repository shares, which updates the language
+dependencies, the actions and `flake.lock`, one PR per dependency, and merges
+everything but majors once CI is green. Add only the rules this repository
+needs, the way `references/repo-wide.md` describes; what CI does not build
+must not merge itself. Installing the Renovate app on the repository is
+outside it and is the user's to do.
 
 **8. Run and smoke.** Tests say the code does what it says; seeing a change
 work means starting the app, and a way to start it that lives only in one
