@@ -126,9 +126,12 @@ https://github.com/cachix/cachix-action (v17), https://github.com/actions/checko
 
 ## 7. Dependency updates
 
-- An existing Renovate config stays and gains only what is missing: the nix
-  manager, `mode: "full"`, the flake-inputs and actions groups. Its own
-  `packageRules` are kept as they are.
+- An existing Renovate config becomes `extends` on the shared preset plus the
+  rules only this repository needs. Drop what the preset already sets and the
+  groups made only to get fewer PRs; keep the groups that must move together,
+  what is held back, and any rule whose comment gives a reason of its own. A
+  merge policy that is stricter on purpose stays as it is, and the report says
+  so.
 - Dependabot: ask the user before replacing it. Running both on one ecosystem
   opens duplicate PRs; leaving Dependabot alone means `flake.lock` needs
   Renovate anyway.
