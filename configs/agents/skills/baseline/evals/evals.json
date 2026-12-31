@@ -14,7 +14,7 @@
         "The justfile has a `check` recipe that, through its dependencies, runs a format check, golangci-lint, a type check or build, and `go test`, and no recipe swallows a failure (`|| true`, a leading `-`, `--exit-zero`).",
         "A .golangci.yml exists with `version: \"2\"` and nolintlint configured to require an explanation and a specific linter.",
         "The `lint` recipe (or one it depends on) runs `zizmor --offline` on the repository and `typos` over the tree, and both tools come from the devShell.",
-        "A renovate.json5 (or renovate.json) at the root extends github>Xantibody/renovate-config and repeats nothing that preset already sets.",
+        "A renovate.json5 (or renovate.json) at the root extends github>Xantibody/renovate-config, sets `mode: \"full\"` and repeats nothing that preset already sets.",
         "A workflow under .github/workflows runs `nix develop --command just check` and triggers on pull_request and on push to main, with no path filters.",
         "docs/architecture.md exists with a codemap and a rules section that names checks from the justfile or .golangci.yml.",
         "docs/adr/template.md exists and contains an `Enforced by` section; no numbered ADR file was written unless its Context names a real alternative the run chose against.",

@@ -139,6 +139,13 @@ its own, so a rule that is true everywhere goes there and never into a
 repository's config. In a repository that is not the user's, write the rules
 into its own config instead.
 
+The one line that never goes there is `mode: "full"`. The hosted app keeps a
+repository silent until its config says `mode: "full"`, and Renovate gives the
+preset of a repository named `renovate-config` to every repository of the same
+owner that has no config. With the line in the preset, all of them wake up: that
+opened dashboards in sixteen repositories nobody had chosen. Each repository
+that wants updates says so itself, as the asset does.
+
 Then add what only this repository knows, each with a `description`:
 
 - **Dependencies that only work at the same version** get one `groupName`.
