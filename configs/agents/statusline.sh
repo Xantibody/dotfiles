@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Three rows: where the session is (project or directory, branch, PR), which
-# model runs it and how full its context is, then how much of Claude's limits
-# is spent.
+# Four rows: where the session is (project or directory, branch, PR), which
+# model runs it and how full its context is, then how much of its limits
+# Claude and Codex have each spent.
 
 # One jq pass, one value per line, read back in the same order.
 {
@@ -67,7 +67,7 @@ meter() {
 	for ((i = 0; i < 5; i++)); do
 		if [ "$i" -lt "$filled" ]; then bar+="▓"; else bar+="░"; fi
 	done
-	printf '%s %s%s %d%%%s' "$label" "$(usage_color "$pct")" "$bar" "$pct" "$RESET"
+	printf '%s %s%s %2d%%%s' "$label" "$(usage_color "$pct")" "$bar" "$pct" "$RESET"
 }
 
 # One window: its bar, then the time until it resets. Prints nothing for a
@@ -92,6 +92,21 @@ limits_row() {
 	five=$(rate_limit 󱑏 "$4" "$5")
 	[ -n "$week$five" ] || return 0
 	printf '%-6s %s%s%s\n' "$name" "$week" "${week:+${five:+$SEP}}" "$five"
+}
+
+# The limits Codex last wrote to its session logs, one value per line in the
+# order limits_row takes them. A week of logs is enough: no window is longer.
+# AIDEV-NOTE: sorted by the timestamp each record opens with, not by file: Codex touches old logs, so the newest file may hold the oldest numbers
+codex_limits() {
+	find "$HOME/.codex/sessions" -name "rollout-*.jsonl" -mtime -7 \
+		-exec grep -hF '"limit_id":"codex"' {} + 2>/dev/null |
+		LC_ALL=C sort | tail -n 1 |
+		jq -r '
+      [.payload.rate_limits | .primary, .secondary | values]
+      | (map(select(.window_minutes > 1440)) | first),
+        (map(select(.window_minutes <= 1440)) | first)
+      | if .resets_at and .resets_at <= now then 0, "" else .used_percent // "", .resets_at // "" end
+    '
 }
 
 # --- Row 1: where -------------------------------------------------------
@@ -139,6 +154,9 @@ usage+="  󰧑 $(usage_color "$ctx_pct")${ctx_pct}%${RESET}"
 
 printf '%s\n%s\n' "$where" "$usage"
 
-# --- Row 3: what each agent has left -----------------------------------
+# --- Rows 3 and 4: what each agent has left ----------------------------
 
 limits_row Claude "$d7_pct" "$d7_reset" "$h5_pct" "$h5_reset"
+
+mapfile -t codex < <(codex_limits)
+limits_row Codex "${codex[@]}"

@@ -48,6 +48,17 @@ from_now() {
   echo $(($(date +%s) + $1 * 86400 + $2 * 3600 + $3 * 60 + 30))
 }
 
+# Appends to the Codex session log $1 a record written at $2 that holds the
+# rate limits $3
+codex_log() {
+  local log="$HOME/.codex/sessions/2027/01/01/rollout-$1.jsonl"
+  mkdir -p "${log%/*}"
+  jq -cn --arg at "$2" --argjson limits "$3" '{
+    timestamp: $at, type: "event_msg",
+    payload: {type: "token_count", rate_limits: ({limit_id: "codex"} + $limits)}
+  }' >>"$log"
+}
+
 # A repository at $1 with one commit on main
 repo() {
   git init -q -b main "$1"
@@ -107,4 +118,62 @@ repo() {
 
   [ "$status" -eq 0 ]
   [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "Codex's limits have a row under Claude's, lined up with it" {
+  codex_log a 2027-01-01T10:00:00.000Z '{"secondary": null, "primary":
+    {"used_percent": 1.0, "window_minutes": 10080, "resets_at": '"$(from_now 5 3 0)"'}}'
+
+  run plain '{"rate_limits": {"seven_day": {"used_percentage": 58, "resets_at": '"$(from_now 4 2 0)"'}}}'
+
+  [ "${lines[2]}" = "Claude 󰨳 ▓▓▓░░ 58% 󰔟 4d2h" ]
+  [ "${lines[3]}" = "Codex  󰨳 ░░░░░  1% 󰔟 5d3h" ]
+}
+
+@test "the record Codex wrote last wins, whichever log holds it" {
+  local newer older reset
+  reset=$(from_now 5 3 0)
+  # Both ways round, since the order find lists the logs in is not ours
+  for newer in a b; do
+    [ "$newer" = a ] && older=b || older=a
+    export HOME="$BATS_TEST_TMPDIR/home-$newer"
+    codex_log $newer 2027-01-01T10:00:00.000Z '{"primary":
+      {"used_percent": 40, "window_minutes": 10080, "resets_at": '"$reset"'}}'
+    codex_log $older 2026-12-30T10:00:00.000Z '{"primary":
+      {"used_percent": 20, "window_minutes": 10080, "resets_at": '"$reset"'}}'
+
+    run plain '{}'
+
+    [ "${lines[2]}" = "Codex  󰨳 ▓▓░░░ 40% 󰔟 5d3h" ]
+  done
+}
+
+@test "a Codex plan with a five-hour limit shows it after the weekly one" {
+  codex_log a 2027-01-01T10:00:00.000Z '{
+    "primary": {"used_percent": 12, "window_minutes": 300, "resets_at": '"$(from_now 0 3 20)"'},
+    "secondary": {"used_percent": 34, "window_minutes": 10080, "resets_at": '"$(from_now 5 3 0)"'}}'
+
+  run plain '{}'
+
+  [ "${lines[2]}" = "Codex  󰨳 ▓▓░░░ 34% 󰔟 5d3h │ 󱑏 ▓░░░░ 12% 󰔟 3h20m" ]
+}
+
+@test "a Codex window that has reset since the record counts as unused" {
+  codex_log a 2027-01-01T10:00:00.000Z '{"primary":
+    {"used_percent": 80, "window_minutes": 10080, "resets_at": '"$(from_now 0 -1 0)"'}}'
+
+  run plain '{}'
+
+  [ "${lines[2]}" = "Codex  󰨳 ░░░░░  0%" ]
+}
+
+@test "a limit Codex keeps for another model is not taken for the plan's" {
+  codex_log a 2027-01-01T10:00:00.000Z '{"primary":
+    {"used_percent": 40, "window_minutes": 10080, "resets_at": '"$(from_now 5 3 0)"'}}'
+  codex_log b 2027-01-01T11:00:00.000Z '{"limit_id": "codex_other", "primary":
+    {"used_percent": 90, "window_minutes": 10080, "resets_at": '"$(from_now 5 3 0)"'}}'
+
+  run plain '{}'
+
+  [ "${lines[2]}" = "Codex  󰨳 ▓▓░░░ 40% 󰔟 5d3h" ]
 }
