@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/Xantibody/dotfiles/tools/checklist"
+	"github.com/Xantibody/dotfiles/tools/countdown"
 	"github.com/Xantibody/dotfiles/tools/hook"
 	"github.com/Xantibody/dotfiles/tools/hook/anchors"
 	"github.com/Xantibody/dotfiles/tools/hook/deny"
@@ -35,6 +36,7 @@ func main() {
 		shot.Command(),
 		checklist.Command(),
 		hotspots.Command(),
+		countdown.Command(),
 	)
 	os.Exit(cli.Main(root, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
