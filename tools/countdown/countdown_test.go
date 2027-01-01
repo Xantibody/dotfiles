@@ -11,11 +11,11 @@ import (
 
 var colour = regexp.MustCompile("\x1b\\[[0-9;]*m")
 
-// plain is what Render draws on the day, without colours and without the
-// spaces that end a row.
+// plain is what Render draws on the day, without colours, the empty rows
+// around it and the spaces that end a row.
 func plain(year int, month time.Month, day int) []string {
 	out := colour.ReplaceAllString(Render(time.Date(year, month, day, 23, 59, 0, 0, time.Local)), "")
-	rows := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+	rows := strings.Split(strings.Trim(out, "\n"), "\n")
 	for i := range rows {
 		rows[i] = strings.TrimRight(rows[i], " ")
 	}
@@ -106,8 +106,18 @@ func TestRenderFillsTheWeeksThatAreOver(t *testing.T) {
 	_, got, _ := strings.Cut(out, reset)
 	want := " " + accent + strings.Repeat("▉", 26) + onPale + "▏" + reset +
 		pale + strings.Repeat("▉", 25) + reset + "\n" +
-		grey + strings.Repeat(" ", 41) + "left in 2027" + reset + "\n"
+		grey + strings.Repeat(" ", 41) + "left in 2027" + reset + "\n\n"
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("weeks and caption (-want +got):\n%s", diff)
+	}
+}
+
+func TestRenderKeepsARowEmptyAboveAndBelow(t *testing.T) {
+	out := colour.ReplaceAllString(Render(time.Date(2027, time.January, 2, 0, 0, 0, 0, time.Local)), "")
+	if !strings.HasPrefix(out, "\n ") {
+		t.Errorf("Render starts with %q, want one empty row", out[:min(len(out), 8)])
+	}
+	if !strings.HasSuffix(out, "left in 2027\n\n") {
+		t.Errorf("Render ends with %q, want one empty row", out[max(0, len(out)-16):])
 	}
 }

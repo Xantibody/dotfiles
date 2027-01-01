@@ -43,7 +43,9 @@ var glyphs = map[rune][3]string{
 // Render draws the days left in the year now is in, today not counted, the
 // same in weeks under it, and the year as a row of weeks. The numbers and
 // their units are what it is for, so what they count is a grey caption at the
-// foot, on the right where the weeks still to come are.
+// foot, on the right where the weeks still to come are. A row is left empty
+// above and below, so that it touches neither the window's edge nor what the
+// shell prints next.
 func Render(now time.Time) string {
 	today := now.YearDay()
 	total := time.Date(now.Year(), time.December, 31, 0, 0, 0, 0, time.UTC).YearDay()
@@ -57,9 +59,9 @@ func Render(now time.Time) string {
 	weeks := digits(fmt.Sprintf("%.1f", float64(left)/7))
 	width := max(utf8.RuneCountInString(days[0]), utf8.RuneCountInString(weeks[0]))
 
-	return accent + bold + tier(days, width, unit) + "\n" + tier(weeks, width, "weeks") + reset +
+	return "\n" + accent + bold + tier(days, width, unit) + "\n" + tier(weeks, width, "weeks") + reset +
 		" " + row(today) + "\n" +
-		grey + fmt.Sprintf("%*s", 1+weeksInYear, fmt.Sprintf("left in %d", now.Year())) + reset + "\n"
+		grey + fmt.Sprintf("%*s", 1+weeksInYear, fmt.Sprintf("left in %d", now.Year())) + reset + "\n\n"
 }
 
 // row is the year with a cell for each week: filled when it is over, filled up
