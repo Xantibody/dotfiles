@@ -26,6 +26,12 @@ let
         [mcp_servers.codegraph]
         command = "${pkgs.llm-agents.codegraph}/bin/codegraph"
         args = ["serve", "--mcp"]
+
+        [mcp_servers.context7]
+        url = "https://mcp.context7.com/mcp"
+
+        [mcp_servers.deepwiki]
+        url = "https://mcp.deepwiki.com/mcp"
       '';
       # Claude の permissions.deny に当たる sleep・rm -rf・main への push の拒否。codex は各層の rules/*.rules を
       # execpolicy として読み、forbidden は承認方針や sandbox の設定より先に効く
