@@ -1,5 +1,5 @@
-# statusline.sh fed the JSON Claude Code pipes to it; these read the first row,
-# where the session is, against repositories the test makes.
+# statusline.sh fed the JSON Claude Code pipes to it: the first row, where the
+# session is, against repositories the test makes, then the rows below it.
 
 setup() {
   script="${STATUSLINE_SCRIPT:-$BATS_TEST_DIRNAME/statusline.sh}"
@@ -30,6 +30,22 @@ expect_where() {
     printf 'expected: %q\n     got: %q\n' "$2" "$got"
     return 1
   fi
+}
+
+# The rows statusline.sh prints for the JSON $1, colours included
+rows() {
+  "$BASH" "$script" <<<"$1"
+}
+
+# The same rows without colours
+plain() {
+  rows "$1" | sed $'s/\033\\[[0-9;]*m//g'
+}
+
+# Seconds since the epoch, $1 days, $2 hours and $3 minutes from now, with
+# half a minute to spare for the script to start
+from_now() {
+  echo $(($(date +%s) + $1 * 86400 + $2 * 3600 + $3 * 60 + 30))
 }
 
 # A repository at $1 with one commit on main
@@ -63,4 +79,32 @@ repo() {
   mkdir -p "$BATS_TEST_TMPDIR/app/src/login"
 
   expect_where "$BATS_TEST_TMPDIR/app/src/login" "󰉋 app  $branch_glyph main"
+}
+
+@test "the context is a percentage in the colour of its usage, without a bar" {
+  run rows '{"model": {"display_name": "Opus"}, "context_window": {"used_percentage": 72.4}}'
+
+  [ "${lines[1]}" = $'󰚩 Opus  󰧑 \033[33m72%\033[0m' ]
+}
+
+@test "Claude's limits have a row of their own, the weekly one first" {
+  run plain '{"rate_limits": {
+    "five_hour": {"used_percentage": 12, "resets_at": '"$(from_now 0 3 20)"'},
+    "seven_day": {"used_percentage": 58, "resets_at": '"$(from_now 4 2 0)"'}
+  }}'
+
+  [ "${lines[2]}" = "Claude 󰨳 ▓▓▓░░ 58% 󰔟 4d2h │ 󱑏 ▓░░░░ 12% 󰔟 3h20m" ]
+}
+
+@test "a plan without a five-hour limit shows the weekly one alone" {
+  run plain '{"rate_limits": {"seven_day": {"used_percentage": 58, "resets_at": '"$(from_now 4 2 0)"'}}}'
+
+  [ "${lines[2]}" = "Claude 󰨳 ▓▓▓░░ 58% 󰔟 4d2h" ]
+}
+
+@test "a session without limits has no row for them" {
+  run rows '{"model": {"display_name": "Opus"}}'
+
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 2 ]
 }

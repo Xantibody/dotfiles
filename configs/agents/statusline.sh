@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Two rows: where the session is (project or directory, branch, PR), then
-# which model runs it and how much of each budget is spent.
+# Three rows: where the session is (project or directory, branch, PR), which
+# model runs it and how full its context is, then how much of Claude's limits
+# is spent.
 
 # One jq pass, one value per line, read back in the same order.
 {
@@ -59,7 +60,7 @@ time_left() {
 	fi
 }
 
-# A five-cell bar, so three of them still fit on one row.
+# A five-cell bar, so both windows fit on one row.
 meter() {
 	local label=$1 pct=$2 bar="" i filled
 	filled=$(((pct + 10) / 20))
@@ -69,17 +70,28 @@ meter() {
 	printf '%s %s%s %d%%%s' "$label" "$(usage_color "$pct")" "$bar" "$pct" "$RESET"
 }
 
-# Absent windows print nothing: the five-hour one is not on every plan.
+# One window: its bar, then the time until it resets. Prints nothing for a
+# window the agent did not report: the five-hour one is not on every plan.
 rate_limit() {
 	local label=$1 pct=$2 reset=$3
 	[ -n "$pct" ] || return
 	pct=$(printf '%.0f' "$pct")
-	printf '%s%s' "$SEP" "$(meter "$label" "$pct")"
+	meter "$label" "$pct"
 	if [ -n "$reset" ]; then
 		local left
 		left=$(time_left "$reset")
 		[ -n "$left" ] && printf ' %s󰔟 %s%s' "$MUTED" "$left" "$RESET"
 	fi
+}
+
+# One agent's row: its name, the weekly window, the five-hour one. The weekly
+# one comes first because every plan has it, so it lines up between agents.
+limits_row() {
+	local name=$1 week five
+	week=$(rate_limit 󰨳 "$2" "$3")
+	five=$(rate_limit 󱑏 "$4" "$5")
+	[ -n "$week$five" ] || return 0
+	printf '%-6s %s%s%s\n' "$name" "$week" "${week:+${five:+$SEP}}" "$five"
 }
 
 # --- Row 1: where -------------------------------------------------------
@@ -115,16 +127,18 @@ if [ -n "$pr_number" ]; then
 	where+="  ${pr_color}"$'\U000F04C2 \033]8;;'"${pr_url}"$'\033\\'"#${pr_number}"$'\033]8;;\033\\'"${RESET}"
 fi
 
-# --- Row 2: model and budgets ------------------------------------------
+# --- Row 2: model and context ------------------------------------------
 
 usage="󰚩 ${model}"
 [ -n "$effort" ] && usage+=" ${DIM}·${RESET} ${effort}"
 [ "$fast" = "true" ] && usage+=$' \033[33m󱐋\033[0m'
 
 # AIDEV-NOTE: used_percentage counts against the auto-compact window since 2.1.336, so the red band starts just before compaction; total_input_tokens / context_window_size, its old meaning, reads about 37% when a 1M model compacts near 400K
-usage+="${SEP}$(meter 󰧑 "$(printf '%.0f' "$ctx_pct")")"
-
-usage+=$(rate_limit 󱑏 "$h5_pct" "$h5_reset")
-usage+=$(rate_limit 󰨳 "$d7_pct" "$d7_reset")
+ctx_pct=$(printf '%.0f' "$ctx_pct")
+usage+="  󰧑 $(usage_color "$ctx_pct")${ctx_pct}%${RESET}"
 
 printf '%s\n%s\n' "$where" "$usage"
+
+# --- Row 3: what each agent has left -----------------------------------
+
+limits_row Claude "$d7_pct" "$d7_reset" "$h5_pct" "$h5_reset"
