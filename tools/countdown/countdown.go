@@ -22,7 +22,7 @@ const (
 
 const weeksInYear = 52
 
-// eighths fill a cell from the left, a day at a time.
+// eighths fill a cell from the left.
 var eighths = []rune("▏▎▍▌▋▊▉█")
 
 // AIDEV-NOTE: drawn here because the fonts tried were hard to read: figlet's larry3d is thin diagonals, toilet's future is thin lines and its pagga is shaded
@@ -59,19 +59,20 @@ func Render(now time.Time) string {
 	weeks := digits(fmt.Sprintf("%.1f", float64(left)/7))
 	width := max(utf8.RuneCountInString(days[0]), utf8.RuneCountInString(weeks[0]))
 
+	// the day or two a year has beyond 52 weeks belong to the last cell
+	week := min((today-1)/7, weeksInYear-1)
+	day := min(today-7*week, len(eighths))
+
 	return "\n" + accent + bold + tier(days, width, unit) + "\n" + tier(weeks, width, "weeks") + reset +
-		" " + row(today) + "\n" +
+		" " + row(weeksInYear, week, day) + "\n" +
 		grey + fmt.Sprintf("%*s", 1+weeksInYear, fmt.Sprintf("left in %d", now.Year())) + reset + "\n\n"
 }
 
-// row is the year with a cell for each week: filled when it is over, filled up
-// to today when it is this one, pale when it is to come. The day or two a year
-// has beyond 52 weeks belong to the last cell.
-func row(today int) string {
-	week := min((today-1)/7, weeksInYear-1)
-	day := min(today-7*week, len(eighths))
-	return accent + strings.Repeat("▉", week) + onPale + string(eighths[day-1]) + reset +
-		pale + strings.Repeat("▉", weeksInYear-1-week) + reset
+// row is a span of time as cells: the ones that are over filled, the one after
+// them filled by so many eighths, at least one, and the ones to come pale.
+func row(cells, over, filled int) string {
+	return accent + strings.Repeat("▉", over) + onPale + string(eighths[filled-1]) + reset +
+		pale + strings.Repeat("▉", cells-1-over) + reset
 }
 
 // digits is number three rows high.
