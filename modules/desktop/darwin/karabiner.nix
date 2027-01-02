@@ -11,19 +11,20 @@ let
   hm = config.flake.modules.homeManager;
 in
 {
-  flake.modules.homeManager.karabiner =
-    { lib, ... }:
-    {
+  flake.modules.homeManager.karabiner = {
+    xdg.configFile."karabiner/karabiner.json" = {
       # AIDEV-NOTE: Karabiner は symlink の付け替えに気づかない (ファイル単位でも
-      # ディレクトリごとでも)。なので activation で console_user_server を起こし直して
-      # karabiner.json を読ませる
-      home.activation.reloadKarabiner = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      # ディレクトリごとでも)。なので console_user_server を起こし直して karabiner.json を
+      # 読ませる。switch のたびに (home.activation で) 起こすと、そのとき押していたキーの
+      # せいで掴み直しが遅れ、その間 CapsLock も Hyper も素通しになる。中身が変わった
+      # ときだけにする
+      onChange = ''
         if /bin/launchctl print "gui/$(id -u)/org.pqrs.karabiner.karabiner_console_user_server" >/dev/null 2>&1; then
-          run /bin/launchctl kickstart -k "gui/$(id -u)/org.pqrs.karabiner.karabiner_console_user_server"
+          /bin/launchctl kickstart -k "gui/$(id -u)/org.pqrs.karabiner.karabiner_console_user_server"
         fi
       '';
 
-      xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON {
+      text = builtins.toJSON {
         profiles = [
           {
             name = "Default";
@@ -66,6 +67,7 @@ in
         ];
       };
     };
+  };
 
   flake.modules.darwin.karabiner =
     { pkgs, ... }:
