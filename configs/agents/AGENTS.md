@@ -271,6 +271,16 @@ container — and should be easy for that runner to trust and to restart.
 - Wait by polling under `timeout`, never `sleep`: `gh pr checks <pr> --watch`,
   `gh run watch <id> --exit-status`,
   `timeout 30 bash -c 'until <check>; do sleep 0.5; done'`.
+- Never install a command because it is missing from PATH (`brew install`,
+  `npm install -g`, `pip install`, `cargo install`, `nix profile install`).
+  First check whether Nix can run it: `comma -p <command>` names the
+  nixpkgs package that holds it (`jq.bin` is the package `jq`). Then run it
+  from there: `nix run nixpkgs#<package> -- <args>`, or, when the command
+  is not the package's main one,
+  `nix shell nixpkgs#<package> -c <command> <args>`. When nixpkgs does not
+  have it or it fails that way, say so and ask before installing anything.
+  A project's own dependencies (`npm ci`, `bun install`) are not meant
+  here.
 - `curl` is not denied, so look before each call, a GET included (a GET
   can trigger an action too): what the URL reaches, what the request
   carries (a token, a cookie, a file, anything about the user or the
