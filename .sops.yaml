@@ -1,4 +1,4 @@
-# ホストごとの age 鍵 (~/.config/sops/age/keys.txt) で復号する。
+# ホストごとの age 鍵 (~/.config/sops/age/dotfiles.txt) で復号する。
 # 新しいホストを追加したら age-keygen で鍵を作り、recipient を追記して
 # `sops updatekeys secrets/*.yaml` で再暗号化する。
 keys:

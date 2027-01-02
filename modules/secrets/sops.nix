@@ -8,7 +8,7 @@ in
     { config, ... }:
     {
       imports = [ inputs.sops-nix.homeManagerModules.sops ];
-      sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
+      sops.age.keyFile = "${config.xdg.configHome}/sops/age/dotfiles.txt";
     };
 
   flake.modules.darwin.sops = {
