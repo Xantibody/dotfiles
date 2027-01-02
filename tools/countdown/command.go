@@ -20,7 +20,7 @@ func Command() *cobra.Command {
 	}
 	cmd.AddCommand(&cobra.Command{
 		Use:   "day",
-		Short: "Draw how much of today is over, on one line for a prompt",
+		Short: "Print how much of today is over as a percentage, for a prompt",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			_, err := fmt.Fprintln(cmd.OutOrStdout(), Day(time.Now()))

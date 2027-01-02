@@ -1,5 +1,5 @@
 // Package countdown draws how much of the year is left, for the shell to
-// greet with, and how much of the day is over, for its prompt.
+// greet with, and tells how much of the day is over, for its prompt.
 package countdown
 
 import (

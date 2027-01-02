@@ -12,7 +12,7 @@ in
       starship = {
         enable = true;
         settings = {
-          # 今日がどれだけ終わったかを、入力行の右端に 24 時間の棒で出す。描画は tools/countdown
+          # 今日がどれだけ終わったかを、入力行の右端にパーセントで出す。計算は tools/countdown
           right_format = "\${custom.day}";
           custom.day = {
             description = "今日がどれだけ終わったか";
