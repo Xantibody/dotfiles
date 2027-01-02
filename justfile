@@ -11,13 +11,13 @@ E14Gen6:
 # Switch home-manager configuration for work MacBook Pro M4
 work-macbook-pro-m4-attm:
     @echo "Start work-macbook-pro-m4-attm switch..."
-    sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .#work-macbook-pro-m4-attm --show-trace
+    sudo -H nix run nix-darwin/master#darwin-rebuild -- switch --flake .#work-macbook-pro-m4-attm --show-trace
     @echo "Done."
 
 # Switch home-manager configuration for private MacBook Pro M3
 private-macbook-pro-m3:
     @echo "Start private-macbook-pro-m3 switch..."
-    sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .#private-macbook-pro-m3 --show-trace
+    sudo -H nix run nix-darwin/master#darwin-rebuild -- switch --flake .#private-macbook-pro-m3 --show-trace
     @echo "Done."
 
 
